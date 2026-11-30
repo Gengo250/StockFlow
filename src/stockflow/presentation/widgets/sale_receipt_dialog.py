@@ -7,7 +7,7 @@ regra 7 da história exige que uma falha de geração não vá além dela.
 
 import qtawesome as qta
 from PySide6.QtCore import QFile, QIODevice, QMarginsF, Qt
-from PySide6.QtGui import QPageLayout, QPageSize, QPdfWriter, QTextDocument
+from PySide6.QtGui import QPageLayout, QPageSize, QPdfWriter
 from PySide6.QtWidgets import (
     QDialog,
     QFileDialog,
@@ -19,7 +19,16 @@ from PySide6.QtWidgets import (
 )
 
 from stockflow.application.services.receipt_renderer import render_receipt_html
+from stockflow.presentation.receipt_pagination import desenhar
 from stockflow.presentation.styles import inventory
+
+#: Layout em 96 DPI nas duas saídas. O HTML mistura pt (fonte) com px
+#: (espaçamento), e só um valor fixo mantém a proporção entre os dois.
+RESOLUCAO = 96
+#: 2 cm em todas as bordas, a mesma margem que o `print_` do Qt aplicava
+#: sozinho antes de a paginação passar a ser explícita.
+MARGEM = QMarginsF(20, 20, 20, 20)
+
 
 class SaleReceiptDialog(QDialog):
     def __init__(self, receipt, parent=None):
@@ -99,15 +108,13 @@ class SaleReceiptDialog(QDialog):
             writer = QPdfWriter(destino)
             # O HTML contém espaçamentos em pixels. A resolução de layout
             # deve corresponder à tela; o PDF continua contendo texto vetorial.
-            writer.setResolution(96)
+            writer.setResolution(RESOLUCAO)
             writer.setPageSize(QPageSize(QPageSize.A4))
-            # print_ pagina o documento com 2 cm e numeração. Não somar outra
-            # margem no dispositivo nem forçar uma página já dimensionada:
-            # isso cortava/duplicava trechos das linhas nas quebras de página.
-            writer.setPageMargins(QMarginsF(0, 0, 0, 0), QPageLayout.Millimeter)
-            documento = QTextDocument()
-            documento.setHtml(self.html)
-            documento.print_(writer)
+            # A margem agora é do DISPOSITIVO, e não mais a que o `print_`
+            # aplicava por conta própria: quem pagina é `desenhar`, que mede
+            # a área útil por `writer.width()/height()`.
+            writer.setPageMargins(MARGEM, QPageLayout.Millimeter)
+            desenhar(self.receipt, writer)
         finally:
             destino.close()
 
@@ -138,9 +145,12 @@ class SaleReceiptDialog(QDialog):
             dialogo = QPrintDialog(printer, self)
             if dialogo.exec() != QDialog.Accepted:
                 return
-            documento = QTextDocument()
-            documento.setHtml(self.html)
-            documento.print_(printer)
+            # Mesma resolução de layout do PDF: o HTML tem espaçamento em
+            # pixels, e a 1200 DPI do modo de alta resolução eles encolhem
+            # até sumir — foi essa a correção de 03/11 no comprovante.
+            printer.setResolution(RESOLUCAO)
+            printer.setPageMargins(MARGEM, QPageLayout.Millimeter)
+            desenhar(self.receipt, printer)
         except Exception as erro:
             self._avisar(f"Não foi possível imprimir: {erro}", erro=True)
             return
