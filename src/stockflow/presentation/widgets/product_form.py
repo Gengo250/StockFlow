@@ -393,31 +393,12 @@ class ProductImageCard(FormCard):
                 QMessageBox.warning(self, "Imagem inválida", str(error))
 
     def load_image(self, path):
-        from pathlib import Path
-        import base64
-        try:
-            file_size = Path(path).stat().st_size
-        except OSError as error:
-            raise ValueError("Não foi possível ler esta imagem.") from error
-        if file_size > 10 * 1024 * 1024:
-            raise ValueError("Selecione uma imagem de até 10 MB.")
-        reader = QImageReader(str(path))
-        reader.setAutoTransform(True)
-        size = reader.size()
-        if size.width() * size.height() > 40_000_000:
-            raise ValueError("Imagem excede o limite de 40 megapixels.")
-        image = reader.read()
-        if image.isNull():
-            raise ValueError("Não foi possível ler esta imagem.")
-        image = image.scaled(512, 512, Qt.KeepAspectRatio, Qt.SmoothTransformation)
-        buffer = QBuffer()
-        buffer.open(QIODevice.WriteOnly)
-        if not image.save(buffer, "JPEG", 80):
-            raise ValueError("Não foi possível preparar a imagem.")
-        encoded = base64.b64encode(bytes(buffer.data())).decode("ascii")
-        if len(encoded) > 350000:
-            raise ValueError("Imagem muito grande após a conversão.")
-        self.set_image_data(encoded)
+        # Mesmo tratamento da logomarca da empresa (US27): limites, redução e
+        # JPEG Base64 vivem num lugar só desde que a segunda tela passou a
+        # precisar deles.
+        from stockflow.presentation.widgets.image_upload import normalizar_imagem
+
+        self.set_image_data(normalizar_imagem(path))
 
     def set_image_data(self, value):
         import base64

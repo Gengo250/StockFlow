@@ -215,7 +215,13 @@ class MainWindow(QMainWindow):
         # catálogo como ele estava quando a janela abriu.
         from stockflow.application.services.sale_service import SaleService
         self.client_repository = build_client_repository(self.session)
-        self.sale_repository = build_sale_repository(self.session, self.products)
+        # Antes das vendas de propósito (US27): o repositório de vendas
+        # carimba cada venda com a versão vigente do cadastro da empresa,
+        # e precisa receber o mesmo objeto que o comprovante vai ler.
+        self.company_repository = build_company_repository(self.session)
+        self.sale_repository = build_sale_repository(
+            self.session, self.products, self.company_repository
+        )
         self.movement_repository = build_movement_repository(
             self.session, self.products, self.supplier_repository
         )
@@ -231,10 +237,15 @@ class MainWindow(QMainWindow):
         self.sale_service = SaleService(self.sale_repository, self.client_repository, self.product_repository)
         from stockflow.application.services.receipt_service import ReceiptService
 
-        self.company_repository = build_company_repository(self.session)
         self.receipt_service = ReceiptService(
             self.sale_service, self.company_repository
         )
+        from stockflow.application.services.company_service import CompanyService
+
+        # Mesmo repositório do comprovante: a tela de Configurações edita o
+        # cadastro que o documento lê, e dois objetos diferentes fariam a
+        # demonstração salvar numa cópia e imprimir a outra.
+        self.company_service = CompanyService(profiles=self.company_repository)
         self.vendas_page = VendasPage(self.products, service=self.sale_service, session=self.session, autoload=not remote)
         self.clientes_page = ClientesPage(sales_page=self.vendas_page, repository=self.client_repository, session=self.session, autoload=not remote)
         self.users_page = UsersPage(users=() if using_supabase() else None, on_save=self._save_user)
@@ -311,6 +322,9 @@ class MainWindow(QMainWindow):
         )
         self.indicadores_page = IndicadoresPage(self.indicators_service, self.session)
         self.settings_page = SettingsPage(self.session)
+        self.settings_page.company_profile_save_requested.connect(
+            self._save_company_profile
+        )
         self.settings_page.discount_limits_save_requested.connect(
             self._save_sale_discount_limit
         )
@@ -513,6 +527,12 @@ class MainWindow(QMainWindow):
                 self.settings_page.set_discount_limits,
                 self.settings_page.show_discount_limits_error,
             )
+            self._load(
+                "company_profile",
+                lambda: self.company_service.load_profile(self.session),
+                self.settings_page.set_company_profile,
+                self.settings_page.show_company_error,
+            )
         if key == "movimentacoes":
             self._recarregar_movimentacoes()
             if using_supabase():
@@ -577,6 +597,20 @@ class MainWindow(QMainWindow):
             lambda: self.sale_service.set_discount_limits(self.session, value),
             saved,
             failed,
+        )
+
+    def _save_company_profile(self, profile):
+        """Grava o cadastro institucional da empresa (US27).
+
+        A tela trava enquanto o pedido está em voo e só volta a aceitar
+        edição com a resposta — gravar duas vezes o mesmo cadastro criaria
+        duas versões idênticas no histórico.
+        """
+        self.settings_page.set_company_loading(True)
+        self._execute(
+            lambda: self.company_service.save_profile(self.session, profile),
+            self.settings_page.show_company_saved,
+            self.settings_page.show_company_error,
         )
 
     def _load(self, key, fetch, loaded, failed):
