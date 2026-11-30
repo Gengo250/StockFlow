@@ -395,7 +395,11 @@ class ProductImageCard(FormCard):
     def load_image(self, path):
         from pathlib import Path
         import base64
-        if Path(path).stat().st_size > 10 * 1024 * 1024:
+        try:
+            file_size = Path(path).stat().st_size
+        except OSError as error:
+            raise ValueError("Não foi possível ler esta imagem.") from error
+        if file_size > 10 * 1024 * 1024:
             raise ValueError("Selecione uma imagem de até 10 MB.")
         reader = QImageReader(str(path))
         reader.setAutoTransform(True)

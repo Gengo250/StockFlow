@@ -10,6 +10,9 @@ from PySide6.QtWidgets import (
 from stockflow.presentation.styles.products import PRODUCTS_QSS
 
 
+from stockflow.presentation.widgets.product_image import ProductImageLabel
+
+
 class ProductDetailsPage(QWidget):
     def __init__(self):
         super().__init__()
@@ -44,6 +47,8 @@ class ProductDetailsPage(QWidget):
         content = QWidget()
         content_layout = QVBoxLayout(content)
         content_layout.setContentsMargins(0, 0, 0, 0)
+        self.image_label = ProductImageLabel(240, 180)
+        content_layout.addWidget(self.image_label, 0, Qt.AlignLeft)
         self.card = QFrame()
         self.card.setObjectName("detailsCard")
         fields = QFormLayout(self.card)
@@ -91,6 +96,7 @@ class ProductDetailsPage(QWidget):
     def load_product(self, product, *, show_supplier=False):
         for value in self.values.values():
             value.clear()
+        self.image_label.set_image_data(getattr(product, 'image_data', ''), getattr(product, 'name', 'produto'))
         self.current_product_code = getattr(product, "code", None)
         self.supplier_label.setVisible(bool(product is not None and show_supplier))
         self.values["supplier"].setVisible(bool(product is not None and show_supplier))

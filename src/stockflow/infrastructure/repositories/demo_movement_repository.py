@@ -68,7 +68,8 @@ def _sob_o_lock(metodo):
 
 class DemoMovementRepository:
     def __init__(self, products: dict, movements=None, agora=None, suppliers=None,
-                 *, company_max_stock_limit=None):
+                 *, company_max_stock_limit=None, actor_id=None):
+        self.actor_id = actor_id
         self._products = products
         self._suppliers = suppliers
         self.lock = RLock()
@@ -158,6 +159,7 @@ class DemoMovementRepository:
             ).value,
             "note": data.note,
             "supplier_id": getattr(data, "supplier_id", None),
+            "created_by": self.actor_id,
             "created_on": agora,
             "confirmed_on": agora if confirmada else None,
         }

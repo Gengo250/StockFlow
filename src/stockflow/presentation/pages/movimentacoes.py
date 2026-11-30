@@ -932,6 +932,7 @@ class MovimentacoesPage(QWidget):
         return (
             bool(self.search_input.text().strip())
             or self.status_filter.currentIndex() > 0
+            or self.filtro_usuario_combo.currentData() is not None
             or self.filtro_produto_combo.currentData() is not None
             or self.filtro_especie_combo.currentData() is not None
             or (self.filtro_periodo_combo.currentData() not in (None, "todos"))

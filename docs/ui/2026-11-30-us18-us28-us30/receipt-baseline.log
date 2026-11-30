@@ -1,0 +1,12 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+______ test_pdf_paginates_long_items_without_losing_or_duplicating_codes _______
+tests/test_us19_comprovante_ui.py:124: in test_pdf_paginates_long_items_without_losing_or_duplicating_codes
+    assert text.count(code) == 1, code
+E   AssertionError: ITEM-027
+E   assert 2 == 1
+E    +  where 2 = <built-in method count of str object at 0x35769f00>('ITEM-027')
+E    +    where <built-in method count of str object at 0x35769f00> = 'StockFlow Comércio LTDA\r\nCNPJ 11.222.333/0001-81\r\nCOMPROVANTE DE VENDA\r\nVenda 3f2a7c41-0000-4000-8000-000000000...pagamento PIX\r\nValor pago R$ 1.050,00\r\nDocumento de conferência emitido pelo StockFlow. Não tem valor fiscal.\r\n7'.count
+=========================== short test summary info ============================
+FAILED tests/test_us19_comprovante_ui.py::test_pdf_paginates_long_items_without_losing_or_duplicating_codes
+1 failed in 0.62s

@@ -1,0 +1,8 @@
+........................................................................ [ 12%]
+...............................................................s........ [ 24%]
+........................................................................ [ 37%]
+...........................................
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!! KeyboardInterrupt !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+/home/luccas/Projects/StockFlow/src/stockflow/presentation/widgets/sidebar.py:77: KeyboardInterrupt
+(to show a full traceback on KeyboardInterrupt use --full-trace)
+258 passed, 1 skipped in 475.02s (0:07:55)

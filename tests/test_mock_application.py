@@ -146,4 +146,4 @@ def test_edit_form_accepts_the_inventory_row(demo_flow):
     row = window.estoque_page.produtos[0]
     window.editar_produto_page.load_product(row)
     assert window.editar_produto_page.code_input.text() == row[0]
-    assert window.editar_produto_page.maximum_stock_input.value() == 0
+    assert window.editar_produto_page.maximum_stock_input.value() == -1

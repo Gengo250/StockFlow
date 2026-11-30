@@ -1,0 +1,53 @@
+============================= test session starts ==============================
+platform linux -- Python 3.12.15, pytest-9.1.1, pluggy-1.6.0 -- /home/luccas/Projects/StockFlow/.venv/bin/python
+rootdir: /home/luccas/Projects/StockFlow
+configfile: pyproject.toml
+plugins: anyio-4.15.1
+collecting ... collected 8 items
+
+tests/unit/test_workers.py::test_a_funcao_roda_em_OUTRA_thread PASSED    [ 12%]
+tests/unit/test_workers.py::test_o_resultado_volta_pelo_callback PASSED  [ 25%]
+tests/unit/test_workers.py::test_excecao_vira_callback_de_falha PASSED   [ 37%]
+tests/unit/test_workers.py::test_a_thread_encerra_sozinha PASSED         [ 50%]
+tests/unit/test_workers.py::test_tarefas_simultaneas_nao_se_atropelam PASSED [ 62%]
+tests/unit/test_workers.py::test_executar_agora_roda_na_thread_atual PASSED [ 75%]
+tests/unit/test_workers.py::test_executar_agora_tambem_captura_a_falha PASSED [ 87%]
+tests/unit/test_workers.py::test_entregas_rapidas_sem_reter_threads_nao_destroem_thread_ativa Timeout (0:00:15)!
+Thread 0x00007f058e1fb6c0 (most recent call first):
+  <no Python frame>
+
+Thread 0x00007f0597841780 (most recent call first):
+  File "/home/luccas/Projects/StockFlow/src/stockflow/presentation/workers.py", line 134 in executar_em_segundo_plano
+  File "/home/luccas/Projects/StockFlow/tests/unit/test_workers.py", line 118 in test_entregas_rapidas_sem_reter_threads_nao_destroem_thread_ativa
+  File "/home/luccas/Projects/StockFlow/.venv/lib/python3.12/site-packages/_pytest/python.py", line 167 in pytest_pyfunc_call
+  File "/home/luccas/Projects/StockFlow/.venv/lib/python3.12/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/home/luccas/Projects/StockFlow/.venv/lib/python3.12/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/home/luccas/Projects/StockFlow/.venv/lib/python3.12/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/home/luccas/Projects/StockFlow/.venv/lib/python3.12/site-packages/_pytest/python.py", line 1707 in runtest
+  File "/home/luccas/Projects/StockFlow/.venv/lib/python3.12/site-packages/_pytest/runner.py", line 184 in pytest_runtest_call
+  File "/home/luccas/Projects/StockFlow/.venv/lib/python3.12/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/home/luccas/Projects/StockFlow/.venv/lib/python3.12/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/home/luccas/Projects/StockFlow/.venv/lib/python3.12/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/home/luccas/Projects/StockFlow/.venv/lib/python3.12/site-packages/_pytest/runner.py", line 250 in <lambda>
+  File "/home/luccas/Projects/StockFlow/.venv/lib/python3.12/site-packages/_pytest/runner.py", line 361 in from_call
+  File "/home/luccas/Projects/StockFlow/.venv/lib/python3.12/site-packages/_pytest/runner.py", line 249 in call_and_report
+  File "/home/luccas/Projects/StockFlow/.venv/lib/python3.12/site-packages/_pytest/runner.py", line 139 in runtestprotocol
+  File "/home/luccas/Projects/StockFlow/.venv/lib/python3.12/site-packages/_pytest/runner.py", line 118 in pytest_runtest_protocol
+  File "/home/luccas/Projects/StockFlow/.venv/lib/python3.12/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/home/luccas/Projects/StockFlow/.venv/lib/python3.12/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/home/luccas/Projects/StockFlow/.venv/lib/python3.12/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/home/luccas/Projects/StockFlow/.venv/lib/python3.12/site-packages/_pytest/main.py", line 408 in pytest_runtestloop
+  File "/home/luccas/Projects/StockFlow/.venv/lib/python3.12/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/home/luccas/Projects/StockFlow/.venv/lib/python3.12/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/home/luccas/Projects/StockFlow/.venv/lib/python3.12/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/home/luccas/Projects/StockFlow/.venv/lib/python3.12/site-packages/_pytest/main.py", line 384 in _main
+  File "/home/luccas/Projects/StockFlow/.venv/lib/python3.12/site-packages/_pytest/main.py", line 330 in wrap_session
+  File "/home/luccas/Projects/StockFlow/.venv/lib/python3.12/site-packages/_pytest/main.py", line 377 in pytest_cmdline_main
+  File "/home/luccas/Projects/StockFlow/.venv/lib/python3.12/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/home/luccas/Projects/StockFlow/.venv/lib/python3.12/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/home/luccas/Projects/StockFlow/.venv/lib/python3.12/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/home/luccas/Projects/StockFlow/.venv/lib/python3.12/site-packages/_pytest/config/__init__.py", line 229 in _main
+  File "/home/luccas/Projects/StockFlow/.venv/lib/python3.12/site-packages/_pytest/config/__init__.py", line 253 in _console_main
+  File "/home/luccas/Projects/StockFlow/.venv/lib/python3.12/site-packages/pytest/__main__.py", line 9 in <module>
+  File "<frozen runpy>", line 88 in _run_code
+  File "<frozen runpy>", line 198 in _run_module_as_main

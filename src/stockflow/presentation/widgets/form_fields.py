@@ -203,11 +203,12 @@ def _maximum_stock_input():
     """Spin de estoque máximo, inteiro não-negativo.
 
     Assim como o mínimo, o máximo pode estar "sem configurar" (None).
-    O valor exibido é sempre um número ≥ 0; "Sem máximo" indica que
+    Valores configurados são ≥ 0; -1 é o sentinela "Sem máximo", que indica que
     não há limite definido.
     """
     widget = _stock_input()
-    widget.setRange(0, 999999)
+    widget.setRange(-1, 999999)
+    widget.setValue(-1)
     widget.setSpecialValueText("Sem máximo")
     widget.setToolTip(
         "Defina o estoque máximo para este produto. "

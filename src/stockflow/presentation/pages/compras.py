@@ -49,6 +49,10 @@ class PurchasesPage(QWidget):
         layout.addWidget(title)
         layout.addWidget(subtitle)
 
+        self.return_button = QPushButton("Devolver ao fornecedor")
+        self.return_button.setStyleSheet(ds.button_qss())
+        layout.addWidget(self.return_button, 0, Qt.AlignRight)
+
         self.form_card = QFrame()
         self.form_card.setObjectName("purchaseFormCard")
         form_layout = QVBoxLayout(self.form_card)

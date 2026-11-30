@@ -343,7 +343,7 @@ class VendasPage(QWidget):
         self.itens_table.setVisible(False)
         form_layout.addWidget(self.itens_table)
 
-        fecho = QHBoxLayout()
+        fecho = QGridLayout()
         fecho.setSpacing(12)
 
         self.pagamento_combo = QComboBox()
@@ -400,23 +400,29 @@ class VendasPage(QWidget):
             "color: #0F172A; font-size: 14px; font-weight: 600;"
         )
 
-        fecho.addWidget(campo("Forma de pagamento", self.pagamento_combo), 1)
-        fecho.addWidget(campo("Desconto total", discount_editor), 1)
-        fecho.addWidget(self.valor_pago_campo, 1)
-        fecho.addWidget(self.add_pagamento_button)
-        fecho.addWidget(self.clear_pagamentos_button)
-        fecho.addWidget(self.troco_campo, 1)
+        fecho.addWidget(campo("Forma de pagamento", self.pagamento_combo), 0, 0)
+        fecho.addWidget(self.valor_pago_campo, 0, 1)
+        payment_actions = QHBoxLayout()
+        payment_actions.addWidget(self.add_pagamento_button)
+        payment_actions.addWidget(self.clear_pagamentos_button)
+        fecho.addLayout(payment_actions, 1, 0)
+        self.troco_label.setWordWrap(True)
+        fecho.addWidget(self.troco_campo, 1, 1)
+        fecho.addWidget(campo("Desconto total", discount_editor), 2, 0, 1, 2)
+        fecho.setColumnStretch(0, 1)
+        fecho.setColumnStretch(1, 1)
         self.fecho_widget = QWidget()
         self.fecho_widget.setLayout(fecho)
         form_layout.addWidget(self.fecho_widget)
 
-        self.pagamentos_table = QTableWidget(0, 3)
+        self.pagamentos_table = QTableWidget(0, 4)
         self.pagamentos_table.setHorizontalHeaderLabels(
-            ["Forma de pagamento", "Valor informado", "Observação"]
+            ["Forma de pagamento", "Valor informado", "Observação", "Ações"]
         )
         self.pagamentos_table.horizontalHeader().setSectionResizeMode(0, QHeaderView.Stretch)
         self.pagamentos_table.horizontalHeader().setSectionResizeMode(1, QHeaderView.ResizeToContents)
         self.pagamentos_table.horizontalHeader().setSectionResizeMode(2, QHeaderView.Stretch)
+        self.pagamentos_table.horizontalHeader().setSectionResizeMode(3, QHeaderView.ResizeToContents)
         self.pagamentos_table.setStyleSheet(inventory.TABLE_QSS)
         self.pagamentos_table.verticalHeader().setDefaultSectionSize(ds.ROW_HEIGHT)
         self.pagamentos_table.setShowGrid(False)
@@ -1211,7 +1217,43 @@ class VendasPage(QWidget):
             self.pagamentos_table.setItem(row, 1, valor_item)
             obs = "Sujeito a troco" if pg.payment_method == "DINHEIRO" else "Valor exato"
             self.pagamentos_table.setItem(row, 2, QTableWidgetItem(obs))
+            actions = QWidget()
+            layout = QHBoxLayout(actions)
+            layout.setContentsMargins(4, 0, 4, 0)
+            for label, callback in (("Editar", self._editar_pagamento), ("Remover", self._remover_pagamento)):
+                button = QPushButton(label)
+                button.setAccessibleName(f"{label} pagamento {row + 1}")
+                button.setStyleSheet(ds.button_qss())
+                button.clicked.connect(lambda checked=False, index=row, action=callback: action(index))
+                layout.addWidget(button)
+            self.pagamentos_table.setCellWidget(row, 3, actions)
         self._calcular_troco()
+
+    def _remover_pagamento(self, index):
+        if 0 <= index < len(self.pagamentos):
+            self.pagamentos.pop(index)
+            self._atualizar_pagamentos()
+
+    def _editar_pagamento(self, index):
+        if not 0 <= index < len(self.pagamentos):
+            return
+        payment = self.pagamentos[index]
+        value, accepted = QInputDialog.getText(
+            self, "Editar pagamento", "Valor recebido (R$)",
+            text=str(payment.received_amount).replace(".", ","),
+        )
+        if not accepted:
+            return
+        try:
+            amount = parse_total(value)
+            if amount <= 0:
+                raise ValueError("O valor do pagamento deve ser maior que zero.")
+        except ValueError as error:
+            self.warning_label.setText(str(error))
+            return
+        self.pagamentos[index] = SalePaymentInput(payment.payment_method, amount)
+        self.warning_label.clear()
+        self._atualizar_pagamentos()
 
     def _obter_total_venda(self) -> Decimal:
         """Calcula o total numérico corrente da venda com base nos itens e descontos."""

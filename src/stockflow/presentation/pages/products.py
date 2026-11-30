@@ -82,7 +82,8 @@ class ProductsPage(QWidget):
             self._card_states.pop(code)
         for code, product in self.products.items():
             state = (product.code, product.name, product.category, product.active,
-                     product.stock, product.stock_status, product.sale_price, maximum)
+                     product.stock, product.stock_status, product.sale_price, maximum,
+                     getattr(product, "image_data", ""))
             if self._card_states.get(code) == state:
                 continue
             if code in self.cards:

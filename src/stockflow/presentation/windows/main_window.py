@@ -201,6 +201,9 @@ class MainWindow(QMainWindow):
 
         self.products_page = ProductsPage(self.products)
         self.product_details_page = ProductDetailsPage()
+        from stockflow.presentation.pages.movement_details import MovementDetailsPage
+        self.movement_details_page = MovementDetailsPage()
+        self.movement_details_page.back_requested.connect(lambda: self.show_page("movimentacoes"))
         self.sale_details_page = SaleDetailsPage()
 
         # Vendas e Usuários ficam como atributos: o botão de carrinho da
@@ -254,6 +257,9 @@ class MainWindow(QMainWindow):
             self.product_repository,
         )
         self.compras_page = PurchasesPage(self.products)
+        self._supplier_return_dialog = None
+        self._supplier_return_service = None
+        self.compras_page.return_button.clicked.connect(self._show_supplier_return)
 
         # Histórico de preço e custo (H09). O serviço recebe a mesma sessão
         # das demais telas: a recusa de papel acontece nele, antes de gastar
@@ -343,6 +349,7 @@ class MainWindow(QMainWindow):
         pages.addWidget(self.novo_produto_page)
 
         pages.addWidget(self.editar_produto_page)
+        pages.addWidget(self.movement_details_page)
         pages.addWidget(self.product_details_page)
         pages.addWidget(self.sale_details_page)
 
@@ -391,6 +398,7 @@ class MainWindow(QMainWindow):
             self._on_product_status_changed
         )
 
+        self.movimentacoes_page.detail_requested.connect(self._show_movement_details)
         self.movimentacoes_page.register_requested.connect(self._registrar_movimentacao)
         self.movimentacoes_page.confirm_requested.connect(self._confirmar_movimentacao)
         self.movimentacoes_page.cancel_requested.connect(self._cancelar_movimentacao)
@@ -836,12 +844,83 @@ class MainWindow(QMainWindow):
             self.sale_details_page.load_sale(venda, self.session)
             self._refresh_sale_returnability(sale_id)
 
+    def _show_movement_details(self, movement):
+        if not pode_ver(self.session, "movimentacoes"):
+            return
+        self.movement_details_page.load_movement(movement)
+        self.pages.setCurrentWidget(self.movement_details_page)
+
     def _recarregar_movimentacoes(self):
         """Recarrega o histórico. A permissão já foi checada na navegação."""
         session = self.session
         self._load("movements", lambda: self.movement_service.list_movements(session),
                    self.movimentacoes_page.set_movements,
                    self.movimentacoes_page.show_load_error)
+
+    def _show_supplier_return(self):
+        from stockflow.domain.permissions import ensure_can_return_to_supplier
+        from stockflow.presentation.backend import build_supplier_return_service
+        from stockflow.presentation.dialogs.supplier_return_dialog import SupplierReturnDialog
+        session = self.session
+        try:
+            ensure_can_return_to_supplier(session)
+        except PermissionDeniedError as error:
+            self.compras_page.show_error(error)
+            return
+        if self._supplier_return_dialog is not None:
+            if self._supplier_return_dialog.has_pending_request:
+                self._supplier_return_dialog.show()
+                self._supplier_return_dialog.raise_()
+                return
+            self._supplier_return_dialog.hide()
+            self._supplier_return_dialog.deleteLater()
+            self._supplier_return_dialog = None
+        if self._supplier_return_service is None:
+            self._supplier_return_service = build_supplier_return_service(
+                session, self.products, self.supplier_repository,
+                self.movement_repository, self.purchase_repository)
+        dialog = SupplierReturnDialog(self.products, self)
+        self._supplier_return_dialog = dialog
+        dialog.set_busy(True)
+        dialog.show()
+        dialog.submit_requested.connect(lambda data: self._submit_supplier_return(dialog, session, data))
+        supplier_service, purchase_service = self.supplier_service, self.purchase_service
+
+        def loaded(options):
+            if self.session is session and self._supplier_return_dialog is dialog:
+                dialog.set_options(*options)
+                dialog.set_busy(False)
+                dialog.feedback.clear()
+
+        def failed(error):
+            if self.session is session and self._supplier_return_dialog is dialog:
+                dialog.show_error(error)
+                dialog.hide()
+                self._supplier_return_dialog = None
+                self.compras_page.show_error(error)
+
+        self._load("supplier_return_options", lambda: (
+            supplier_service.list_suppliers(session), purchase_service.list_purchases(session)), loaded, failed)
+
+    def _submit_supplier_return(self, dialog, session, data):
+        if self.session is not session or self._supplier_return_dialog is not dialog:
+            return
+        service = self._supplier_return_service
+
+        def done(result):
+            if self.session is not session or self._supplier_return_dialog is not dialog:
+                return
+            dialog.succeeded(result)
+            self._supplier_return_dialog = None
+            self.compras_page.show_error(f"Devolução {result.return_id} registrada.")
+            self._saldo_mudou()
+            self._recarregar_movimentacoes()
+
+        def failed(error):
+            if self.session is session and self._supplier_return_dialog is dialog:
+                dialog.show_error(error)
+
+        self._execute(lambda: service.create_return(data), done, failed)
 
     def _recarregar_compras(self):
         session = self.session
@@ -1378,6 +1457,10 @@ class MainWindow(QMainWindow):
             # o próximo ADMIN veria a lista da outra sessão — e, se as
             # empresas forem diferentes, usuários de outra empresa.
             if session is not self.session:
+                if self._supplier_return_dialog is not None:
+                    self._supplier_return_dialog.hide()
+                    self._supplier_return_dialog = None
+                self._supplier_return_service = None
                 self._sale_return_operation = None
                 self.sale_details_page.load_sale(None, session)
                 self._usuarios_carregados = False
@@ -1386,6 +1469,9 @@ class MainWindow(QMainWindow):
                         self.product_details_page.current_product_code
                     )
                 self.product_details_page.load_product(None)
+                self.movement_details_page.load_movement(None)
+                if self.pages.currentWidget() is self.movement_details_page:
+                    self.show_page(DEFAULT_KEY)
             self.session = session
 
         # `can_manage_products` já nega sessão ausente, então não há caminho
@@ -1409,6 +1495,7 @@ class MainWindow(QMainWindow):
             pode_gravar(self.session, "movimentacoes")
         )
         self.compras_page.apply_permission(pode_gravar(self.session, "compras"))
+        self.compras_page.return_button.setEnabled(pode_gravar(self.session, "compras"))
 
         # Menu: um laço sobre a matriz, não uma chamada por área. Área nova
         # aparece ou some sozinha, conforme o `ver` que ela declarou.

@@ -1,0 +1,13 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_____________ test_photo_controls_follow_product_write_permission ______________
+tests/test_us28_product_images.py:96: in test_photo_controls_follow_product_write_permission
+    assert not page.image_card.choose_button.isEnabled()
+E   assert not True
+E    +  where True = <built-in method isEnabled of PySide6.QtWidgets.QPushButton object at 0x7fb6663fad00>()
+E    +    where <built-in method isEnabled of PySide6.QtWidgets.QPushButton object at 0x7fb6663fad00> = <PySide6.QtWidgets.QPushButton(0x30514a90) at 0x7fb6663fad00>.isEnabled
+E    +      where <PySide6.QtWidgets.QPushButton(0x30514a90) at 0x7fb6663fad00> = <stockflow.presentation.widgets.product_form.ProductImageCard(0x30522fc0) at 0x7fb6663fa380>.choose_button
+E    +        where <stockflow.presentation.widgets.product_form.ProductImageCard(0x30522fc0) at 0x7fb6663fa380> = <stockflow.presentation.pages.novo_produto.NovoProdutoPage(0x2f864340, name="novoProdutoPage") at 0x7fb666aae440>.image_card
+=========================== short test summary info ============================
+FAILED tests/test_us28_product_images.py::test_photo_controls_follow_product_write_permission
+1 failed in 0.52s

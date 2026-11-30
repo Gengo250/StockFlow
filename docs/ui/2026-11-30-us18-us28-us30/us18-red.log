@@ -1,0 +1,12 @@
+...F                                                                     [100%]
+=================================== FAILURES ===================================
+________________ test_removing_one_payment_preserves_the_other _________________
+tests/test_us18_payments_ui.py:115: in test_removing_one_payment_preserves_the_other
+    assert vendas_page.pagamentos_table.columnCount() == 4
+E   assert 3 == 4
+E    +  where 3 = <built-in method columnCount of PySide6.QtWidgets.QTableWidget object at 0x7f15b4be2840>()
+E    +    where <built-in method columnCount of PySide6.QtWidgets.QTableWidget object at 0x7f15b4be2840> = <PySide6.QtWidgets.QTableWidget(0x31412b30) at 0x7f15b4be2840>.columnCount
+E    +      where <PySide6.QtWidgets.QTableWidget(0x31412b30) at 0x7f15b4be2840> = <stockflow.presentation.pages.vendas.VendasPage(0x312b13a0, name="vendasPage") at 0x7f15b4bd6f80>.pagamentos_table
+=========================== short test summary info ============================
+FAILED tests/test_us18_payments_ui.py::test_removing_one_payment_preserves_the_other
+1 failed, 3 passed in 0.67s

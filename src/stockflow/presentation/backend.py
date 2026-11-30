@@ -119,7 +119,7 @@ def build_movement_repository(session, catalogo, supplier_repository=None):
             DemoMovementRepository,
         )
 
-        return DemoMovementRepository(catalogo, suppliers=supplier_repository)
+        return DemoMovementRepository(catalogo, suppliers=supplier_repository, actor_id=getattr(session, "user_id", None))
 
     from stockflow.infrastructure.repositories.supabase_movement_repository import (
         SupabaseMovementRepository,
