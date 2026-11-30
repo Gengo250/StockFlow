@@ -70,17 +70,23 @@ def test_demo_devolve_a_empresa_da_demonstracao():
     assert empresa.identificada
 
 
-def test_supabase_le_nome_e_cnpj_escopados_pela_empresa_da_sessao():
-    cliente = _ClienteFalso([
-        {"id": "c-1", "name": "StockFlow Comércio LTDA", "cnpj": "11222333000181"}
-    ])
+def test_supabase_le_o_cadastro_institucional_escopado_pela_empresa_da_sessao():
+    """O select cresceu com a US27: endereço, telefone e logomarca entram no
+    mesmo cabeçalho que já trazia nome e CNPJ."""
+    cliente = _ClienteFalso([{
+        "id": "c-1", "name": "StockFlow Comércio LTDA",
+        "cnpj": "11222333000181",
+        "address": "Av. Exemplo, 1000", "phone": "(11) 4002-8922",
+        "logo": "",
+    }])
     empresa = SupabaseCompanyRepository(cliente, "c-1").get_profile()
 
     assert cliente.chamadas["table"] == "company"
-    assert cliente.chamadas["select"] == "id,name,cnpj"
+    assert cliente.chamadas["select"] == "id,name,cnpj,address,phone,logo"
     assert ("id", "c-1") in cliente.chamadas["eq"]
     assert empresa == ReceiptCompany(
-        name="StockFlow Comércio LTDA", document="11222333000181"
+        name="StockFlow Comércio LTDA", document="11222333000181",
+        address="Av. Exemplo, 1000", phone="(11) 4002-8922",
     )
 
 

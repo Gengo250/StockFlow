@@ -66,8 +66,14 @@ def vendas_fora_do_ar(monkeypatch):
     """Só a fonte de VENDAS cai; as demais continuam de pé, como no caso real."""
     monkeypatch.setenv("STOCKFLOW_BACKEND", "demo")
     fonte = FonteIndisponivel()
+    # A assinatura acompanha a real: desde a US27 o repositório de vendas
+    # recebe também o cadastro da empresa, para carimbar cada venda com a
+    # versão vigente do emitente. Dublê com aridade velha quebra na
+    # construção da janela e esconde o que estes testes cobram.
     monkeypatch.setattr(
-        main_window, "build_sale_repository", lambda session, products: fonte
+        main_window,
+        "build_sale_repository",
+        lambda session, products, companies=None: fonte,
     )
     return fonte
 
@@ -135,7 +141,9 @@ def test_vendas_volta_ao_normal_quando_a_fonte_se_recupera(janela, monkeypatch):
     monkeypatch.setenv("STOCKFLOW_BACKEND", "demo")
     fonte = FonteIndisponivel()
     monkeypatch.setattr(
-        main_window, "build_sale_repository", lambda session, products: fonte
+        main_window,
+        "build_sale_repository",
+        lambda session, products, companies=None: fonte,
     )
     window = janela(sessao())
     assert window.vendas_page.last_error is not None
