@@ -9,8 +9,53 @@ CREATE TABLE public.company (
     cnpj        text UNIQUE,
     active      boolean NOT NULL DEFAULT true,
     created_on  timestamptz NOT NULL DEFAULT now(),
-    max_stock_limit integer NOT NULL DEFAULT 10000 CHECK (max_stock_limit >= 0)
+    max_stock_limit integer NOT NULL DEFAULT 10000 CHECK (max_stock_limit >= 0),
+    -- Cadastro institucional (US27). `cnpj` já guardava o documento e segue
+    -- guardando: coluna nova para a mesma informação criaria duas verdades.
+    -- Sem CHECK de dígito verificador aqui de propósito — a tabela tem linhas
+    -- anteriores à história, e apertar a coluna sem conferir o que já está
+    -- gravado é decisão com dado, não edição de arquivo. Quem recusa
+    -- documento inválido é `fn_update_company_profile`, que é o ÚNICO
+    -- caminho de escrita, como no resto deste schema.
+    address     text NOT NULL DEFAULT '',
+    phone       text NOT NULL DEFAULT '',
+    -- Logomarca em Base64, mesmo formato e mesmo teto da foto de produto
+    -- (US28). Nulo é "sem logomarca"; '' seria uma imagem vazia.
+    logo        text
 );
+
+-- Versões imutáveis do cadastro institucional (US27/SCRUM-287).
+--
+-- O comprovante não copia o emitente linha a linha: a logomarca sozinha passa
+-- de 300 KB, e duplicá-la por venda inflaria `sales` sem necessidade. A venda
+-- aponta para a VERSÃO vigente no instante em que foi gravada, e a versão
+-- nunca muda. Editar o cadastro cria uma versão nova; documento antigo
+-- continua apontando para a antiga.
+CREATE TABLE public.company_profile_versions (
+    id          uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+    company_id  uuid NOT NULL REFERENCES public.company(id) ON DELETE CASCADE,
+    name        text NOT NULL CHECK (btrim(name) <> ''),
+    document    text NOT NULL DEFAULT '',
+    address     text NOT NULL DEFAULT '',
+    phone       text NOT NULL DEFAULT '',
+    logo        text,
+    created_on  timestamptz NOT NULL DEFAULT now(),
+    -- Ordem de criação, e não `created_on`: a primeira edição de uma empresa
+    -- legada grava DUAS versões na MESMA transação — a que preserva o
+    -- cadastro antigo e a nova —, e `now()` devolve o mesmo instante para as
+    -- duas. Sem um contador monotônico, "a versão vigente" virava sorteio
+    -- entre dois uuids e a venda seguinte podia nascer carimbada com o
+    -- cadastro ANTIGO.
+    seq         bigint GENERATED ALWAYS AS IDENTITY,
+    -- Autor da alteração, por fn_current_user_id(). Sem FK pelo mesmo motivo
+    -- de sales.created_by: a autoria sobrevive à remoção da conta.
+    created_by  uuid,
+    -- Alvo da FK composta de `sales`, que garante que venda e versão
+    -- pertencem à MESMA empresa.
+    UNIQUE (company_id, id)
+);
+CREATE INDEX idx_company_profile_versions_company
+    ON public.company_profile_versions (company_id, seq DESC);
 
 CREATE TABLE public.user_accounts (
     id          uuid PRIMARY KEY DEFAULT gen_random_uuid(),
