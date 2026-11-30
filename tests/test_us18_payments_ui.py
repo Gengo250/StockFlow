@@ -1,6 +1,7 @@
 """Testes de interface para múltiplos pagamentos, troco, detalhes e comprovante (US18)."""
 
 from decimal import Decimal
+from PySide6.QtWidgets import QPushButton, QInputDialog
 
 from stockflow.application.services.receipt_renderer import render_receipt_html
 from stockflow.domain.sale_receipt import ReceiptCompany, build_sale_receipt
@@ -104,3 +105,30 @@ def test_sale_details_and_receipt_render_multiple_payments_and_change(qapp):
     assert "DINHEIRO" in html
     assert "Troco" in html
     assert "10,00" in html
+
+
+def test_removing_one_payment_preserves_the_other(vendas_page):
+    _select_first_client_and_product(vendas_page)
+    for method, value in (("PIX", "10,00"), ("DINHEIRO", "20,00")):
+        vendas_page.pagamento_combo.setCurrentIndex(vendas_page.pagamento_combo.findData(method))
+        vendas_page.valor_pago_input.setText(value)
+        vendas_page._adicionar_pagamento()
+    assert vendas_page.pagamentos_table.columnCount() == 4
+    vendas_page.pagamentos_table.cellWidget(0, 3).findChildren(QPushButton)[-1].click()
+    assert len(vendas_page.pagamentos) == 1
+    assert vendas_page.pagamentos[0].payment_method == "DINHEIRO"
+    assert vendas_page.pagamentos_table.rowCount() == 1
+
+
+def test_edit_payment_cancel_and_invalid_value_preserve_original(vendas_page, monkeypatch):
+    _select_first_client_and_product(vendas_page)
+    vendas_page.valor_pago_input.setText("10,00")
+    vendas_page._adicionar_pagamento()
+    original = vendas_page.pagamentos[0]
+    for answer in (("99,00", False), ("0", True), ("inválido", True)):
+        monkeypatch.setattr(QInputDialog, 'getText', lambda *a, **k: answer)
+        vendas_page._editar_pagamento(0)
+        assert vendas_page.pagamentos[0] == original
+    monkeypatch.setattr(QInputDialog, 'getText', lambda *a, **k: ("12,00", True))
+    vendas_page._editar_pagamento(0)
+    assert vendas_page.pagamentos[0].received_amount == Decimal('12.00')

@@ -4,6 +4,7 @@ import dataclasses
 
 import qtawesome as qta
 from PySide6.QtCore import QSize, Qt, Signal
+from PySide6.QtGui import QIcon, QPixmap
 from PySide6.QtWidgets import QHBoxLayout, QLabel, QLineEdit, QPushButton, QVBoxLayout, QWidget
 
 from stockflow.domain.stock_level import (
@@ -18,6 +19,7 @@ from stockflow.domain.stock_level import (
 from stockflow.presentation.demo_products import DEMO_PRODUCTS
 from stockflow.presentation.styles import inventory
 from stockflow.presentation.widgets.stock_table import StockTable
+from stockflow.presentation.widgets.product_image import product_image
 
 # Índices da linha do modelo, NA ORDEM EM QUE A TABELA DESENHA. Os sete
 # primeiros são as colunas de texto; `ACTIVE` fica no fim porque decide o
@@ -296,6 +298,12 @@ class EstoquePage(QWidget):
                                            to_int(row[STOCK])))
 
         self.stock_table.set_products(visiveis)
+        self.table.setIconSize(QSize(36, 36))
+        for index, row in enumerate(visiveis):
+            product = self.products.get(row[CODE])
+            image = product_image(getattr(product, 'image_data', ''))
+            if not image.isNull():
+                self.table.item(index, 1).setIcon(QIcon(QPixmap.fromImage(image)))
         self._render_list_state(visiveis)
         # A contagem acompanha o que está na tela, não o catálogo: dizer
         # "4 produtos cadastrados" sobre uma busca que devolveu um faria a

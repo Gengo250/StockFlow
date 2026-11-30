@@ -4,12 +4,15 @@ from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QFrame, QHBoxLayout, QLabel, QProgressBar, QPushButton, QVBoxLayout, QWidget
 
 
+from stockflow.presentation.widgets.product_image import ProductImageLabel
+
+
 class ProductCard(QPushButton):
     def __init__(self, product, stock_maximum):
         super().__init__()
         self.setObjectName('productCard')
         self.setCursor(Qt.PointingHandCursor)
-        self.setFixedHeight(190)
+        self.setFixedHeight(250)
         self.setMinimumWidth(270)
         self.setAccessibleName(f'Ver detalhes de {product.name}')
         self.setToolTip('Clique para ver os detalhes do produto')
@@ -32,6 +35,9 @@ class ProductCard(QPushButton):
         status.setStyleSheet(ds.status_badge_qss(foreground, background))
         top.addWidget(status)
         layout.addLayout(top)
+        self.image_label = ProductImageLabel(64, 56)
+        self.image_label.set_image_data(getattr(product, 'image_data', ''), product.name)
+        layout.addWidget(self.image_label)
         name = QLabel(product.name)
         name.setWordWrap(True)
         name.setObjectName('productName')

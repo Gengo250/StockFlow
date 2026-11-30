@@ -1,0 +1,27 @@
+FFF                                                                      [100%]
+=================================== FAILURES ===================================
+_____ test_photo_visible_in_catalog_details_stock_and_removed_after_reload _____
+tests/test_us28_product_images.py:33: in test_photo_visible_in_catalog_details_stock_and_removed_after_reload
+    assert not products.cards[product.code].image_label.pixmap().isNull()
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: 'ProductCard' object has no attribute 'image_label'
+________________ test_unreadable_file_preserves_existing_photo _________________
+tests/test_us28_product_images.py:56: in test_unreadable_file_preserves_existing_photo
+    card.load_image(tmp_path / 'missing.png')
+src/stockflow/presentation/widgets/product_form.py:398: in load_image
+    if Path(path).stat().st_size > 10 * 1024 * 1024:
+       ^^^^^^^^^^^^^^^^^
+../../.local/share/uv/python/cpython-3.12.15-linux-x86_64-gnu/lib/python3.12/pathlib.py:840: in stat
+    return os.stat(self, follow_symlinks=follow_symlinks)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   FileNotFoundError: [Errno 2] No such file or directory: '/tmp/pytest-of-luccas/pytest-2/test_unreadable_file_preserves0/missing.png'
+________________ test_invalid_stored_image_displays_placeholder ________________
+tests/test_us28_product_images.py:65: in test_invalid_stored_image_displays_placeholder
+    assert page.image_label.text() == 'Sem foto'
+           ^^^^^^^^^^^^^^^^
+E   AttributeError: 'ProductDetailsPage' object has no attribute 'image_label'
+=========================== short test summary info ============================
+FAILED tests/test_us28_product_images.py::test_photo_visible_in_catalog_details_stock_and_removed_after_reload
+FAILED tests/test_us28_product_images.py::test_unreadable_file_preserves_existing_photo
+FAILED tests/test_us28_product_images.py::test_invalid_stored_image_displays_placeholder
+3 failed in 0.42s

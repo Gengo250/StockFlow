@@ -1,0 +1,150 @@
+tests_test_adapter_schema_contract.py.log
+..                                                                       [100%]
+2 passed in 0.16s
+
+
+tests_test_cash_register_app.py.log
+..............                                                           [100%]
+14 passed in 4.77s
+
+
+tests_test_clientes_us07.py.log
+.....................                                                    [100%]
+21 passed in 0.15s
+
+
+tests_test_estoque_alerta_baixo.py.log
+...........                                                              [100%]
+11 passed in 1.28s
+
+
+tests_test_fornecedores_database_contract.py.log
+......                                                                   [100%]
+6 passed in 0.06s
+
+
+tests_test_h14_perfis_e_permissoes.py.log
+........................................................................ [ 78%]
+.........s..........                                                     [100%]
+91 passed, 1 skipped in 296.32s (0:04:56)
+
+
+tests_test_janela_sobrevive_a_fonte_indisponivel.py.log
+......                                                                   [100%]
+6 passed in 23.64s
+
+
+tests_test_movimentacoes_na_tela.py.log
+.............................                                            [100%]
+29 passed in 61.58s (0:01:01)
+
+
+tests_test_persistencia_reflete_na_tela.py.log
+...........                                                              [100%]
+11 passed in 12.13s
+
+
+tests_test_register_cash_flow.py.log
+....                                                                     [100%]
+4 passed in 0.89s
+
+
+tests_test_schema_declarativo.py.log
+..........................................................               [100%]
+58 passed in 0.68s
+
+
+tests_test_us01_cadastro_edicao_produto.py.log
+..................                                                       [100%]
+18 passed in 29.66s
+
+
+tests_test_us05_sessao.py.log
+............                                                             [100%]
+12 passed in 17.51s
+
+
+tests_test_us12_venda_multi_item.py.log
+..............                                                           [100%]
+14 passed in 2.79s
+
+
+tests_test_us17_detalhe_da_venda.py.log
+.....................                                                    [100%]
+21 passed in 0.92s
+
+
+tests_test_us18_payments_ui.py.log
+.....                                                                    [100%]
+5 passed in 0.64s
+
+
+tests_test_us22_sales_discounts.py.log
+.....                                                                    [100%]
+5 passed in 0.05s
+
+
+tests_test_usuarios_do_banco.py.log
+................                                                         [100%]
+16 passed in 13.92s
+
+
+tests_unit_test_company_profile_repositories.py.log
+.......                                                                  [100%]
+7 passed in 0.08s
+
+
+tests_unit_test_movement_repositories.py.log
+............................................................             [100%]
+60 passed in 0.12s
+
+
+tests_unit_test_price_history.py.log
+.....................                                                    [100%]
+21 passed in 0.09s
+
+
+tests_unit_test_product_validation.py.log
+...................                                                      [100%]
+19 passed in 0.12s
+
+
+tests_unit_test_return_service.py.log
+.................                                                        [100%]
+17 passed in 0.08s
+
+
+tests_unit_test_sale_payments.py.log
+...............                                                          [100%]
+15 passed in 0.33s
+
+
+tests_unit_test_sale_return.py.log
+....................................................                     [100%]
+52 passed in 0.09s
+
+
+tests_unit_test_stock_maximum.py.log
+..                                                                       [100%]
+2 passed in 0.07s
+
+
+tests_unit_test_supabase_purchase_repository.py.log
+...                                                                      [100%]
+3 passed in 0.06s
+
+
+tests_unit_test_supabase_supplier_return_repository.py.log
+................                                                         [100%]
+16 passed in 0.08s
+
+
+tests_unit_test_us24_audit_service.py.log
+...............                                                          [100%]
+15 passed in 0.11s
+
+
+tests_unit_test_workers.py.log
+........                                                                 [100%]
+8 passed in 0.11s
+EXIT=0

@@ -277,6 +277,7 @@ class NovoProdutoPage(QWidget):
         alternativo (atalho, script, bug de estado) escrever no catálogo.
         """
         self._pode_escrever = pode_escrever
+        self.image_card.setEnabled(pode_escrever)
         self._validate_stock_limits()
         # Mesma regra de `fn_create_categories`: quem não grava produto
         # também não cadastra categoria.
@@ -318,9 +319,9 @@ class NovoProdutoPage(QWidget):
         return None if valor <= SEM_MINIMO else valor
 
     def _maximo_do_formulario(self):
-        """Valor do spin de máximo; zero representa o campo opcional vazio."""
+        """-1 representa ausência; zero é um limite configurado válido."""
         valor = self.maximum_stock_input.value()
-        return None if valor == 0 else valor
+        return None if valor < 0 else valor
 
     def _validate_stock_limits(self):
         minimo = self._minimo_do_formulario()
@@ -352,7 +353,7 @@ class NovoProdutoPage(QWidget):
         # todo produto cadastrado pela tela ganhar um limiar que ninguém
         # escolheu — na prática, nenhum produto ficava sem mínimo.
         self.minimum_stock_input.setValue(SEM_MINIMO)
-        self.maximum_stock_input.setValue(0)
+        self.maximum_stock_input.setValue(-1)
         self.location_input.clear()
         self.supplier_input.setCurrentIndex(0)
         self.low_stock_alert.setChecked(True)
@@ -477,7 +478,7 @@ class NovoProdutoPage(QWidget):
             SEM_MINIMO if to_min(minimum) is None else _para_inteiro(minimum)
         )
         self.maximum_stock_input.setValue(
-            0 if to_min(maximum) is None else _para_inteiro(maximum)
+            -1 if to_min(maximum) is None else _para_inteiro(maximum)
         )
         self.product_status_toggle.setChecked(bool(active))
         supplier_id = getattr(product, "supplier_id", None)

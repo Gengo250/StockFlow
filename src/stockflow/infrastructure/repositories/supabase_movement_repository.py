@@ -57,7 +57,7 @@ from stockflow.infrastructure.repositories.supabase_product_repository import (
 # busca.
 MOVEMENT_COLUMNS = (
     "id,product_id,supplier_id,kind,quantity,status,note,created_on,"
-    "confirmed_on,adjustment_reason"
+    "confirmed_on,adjustment_reason,created_by"
 )
 
 # Nome da função -> ação em português. Os rótulos são os MESMOS que

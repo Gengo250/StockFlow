@@ -110,7 +110,7 @@ def row_to_movement(row, product_code="", product_name="", agora=None,
     `product_code` e `product_name` chegam de fora porque moram em
     `products`; ver a nota de N+1 no topo do módulo.
     """
-    return (
+    result = (
         row.get("id"),
         product_code or VAZIO,
         product_name or VAZIO,
@@ -122,6 +122,9 @@ def row_to_movement(row, product_code="", product_name="", agora=None,
         supplier_name or VAZIO,
         _rotulo_de_motivo(row.get("adjustment_reason")),
     )
+    actor = row.get("created_by_name") or row.get("created_by")
+    return result + (str(actor),) if actor else result
+
 
 
 def rows_to_movements(rows, produtos=None, agora=None, fornecedores=None) -> tuple:

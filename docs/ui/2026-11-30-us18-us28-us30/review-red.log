@@ -1,0 +1,21 @@
+..FF                                                                     [100%]
+=================================== FAILURES ===================================
+_____ test_definitive_rejection_unlocks_form_but_unknown_result_keeps_key ______
+tests/test_us30_supplier_returns_ui.py:76: in test_definitive_rejection_unlocks_form_but_unknown_result_keeps_key
+    assert dialog._pending is None
+E   assert SupplierReturnInput(supplier_id='supplier', items=(SupplierReturnItemInput(product_code='PRD-009', quantity=1, reason='Avaria'),), purchase_id=None, idempotency_key='4d017b4f-c9dd-4070-8231-00b7958cf53f') is None
+E    +  where SupplierReturnInput(supplier_id='supplier', items=(SupplierReturnItemInput(product_code='PRD-009', quantity=1, reason='Avaria'),), purchase_id=None, idempotency_key='4d017b4f-c9dd-4070-8231-00b7958cf53f') = <stockflow.presentation.dialogs.supplier_return_dialog.SupplierReturnDialog(0x11f051c0, name="supplierReturnDialog") at 0x7f6b73ac7100>._pending
+_________________ test_reopen_cancelled_return_reloads_options _________________
+tests/test_us30_supplier_returns_ui.py:97: in test_reopen_cancelled_return_reloads_options
+    assert window._supplier_return_dialog.supplier_combo.findData('new') > 0
+E   assert -1 > 0
+E    +  where -1 = <built-in method findData of PySide6.QtWidgets.QComboBox object at 0x7f6b73825100>('new')
+E    +    where <built-in method findData of PySide6.QtWidgets.QComboBox object at 0x7f6b73825100> = <PySide6.QtWidgets.QComboBox(0x14d33660) at 0x7f6b73825100>.findData
+E    +      where <PySide6.QtWidgets.QComboBox(0x14d33660) at 0x7f6b73825100> = <stockflow.presentation.dialogs.supplier_return_dialog.SupplierReturnDialog(0x14cf6720, name="supplierReturnDialog") at 0x7f6b739eff80>.supplier_combo
+E    +        where <stockflow.presentation.dialogs.supplier_return_dialog.SupplierReturnDialog(0x14cf6720, name="supplierReturnDialog") at 0x7f6b739eff80> = <stockflow.presentation.windows.main_window.MainWindow(0x127ca250) at 0x7f6b75163d40>._supplier_return_dialog
+----------------------------- Captured stderr call -----------------------------
+This plugin does not support raise()
+=========================== short test summary info ============================
+FAILED tests/test_us30_supplier_returns_ui.py::test_definitive_rejection_unlocks_form_but_unknown_result_keeps_key
+FAILED tests/test_us30_supplier_returns_ui.py::test_reopen_cancelled_return_reloads_options
+2 failed, 2 passed in 6.79s
