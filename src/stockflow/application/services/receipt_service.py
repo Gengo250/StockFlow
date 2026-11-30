@@ -23,9 +23,11 @@ class ReceiptService:
     def issue(self, session, sale_id):
         """Comprovante da venda, pelo MESMO caminho de leitura da US17.
 
-        Emitir e reemitir são a mesma operação: não existe estado de "já
-        emitido" para distinguir as duas, e inventar um seria o registro de
-        emissões que a história não pede.
+        Emitir e reemitir continuam sendo a mesma OPERAÇÃO — não existe
+        estado de "já emitido" para distinguir as duas —, e é justamente por
+        isso que o emitente não pode vir do cadastro atual (US27): a segunda
+        via de uma venda de março tem que sair com a empresa de março. Quem
+        fixa o instante é a gravação da venda, não a emissão do papel.
         """
         exigir_ver(session, "vendas", "emitir comprovante de venda")
         if not sale_id:
@@ -33,4 +35,17 @@ class ReceiptService:
         venda = self._sales.get_sale(session, sale_id)
         if venda is None:
             raise ReceiptNotAvailable(SEM_VENDA)
-        return build_sale_receipt(venda, self._companies.get_profile())
+        return build_sale_receipt(venda, self._emitente(sale_id))
+
+    def _emitente(self, sale_id):
+        """Emitente histórico da venda, com recuo para o cadastro atual.
+
+        O recuo existe para o adaptador que ainda não conhece a versão —
+        teste antigo, repositório de outro escopo — e não para esconder
+        ausência de histórico: quem implementa `profile_for_sale` já devolve
+        `snapshot=False` quando a venda é legada.
+        """
+        historico = getattr(self._companies, "profile_for_sale", None)
+        if historico is None:
+            return self._companies.get_profile()
+        return historico(sale_id)

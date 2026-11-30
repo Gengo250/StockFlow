@@ -1,14 +1,33 @@
-"""Casos de uso de administração da empresa (H31 - Teto de Estoque)."""
+"""Casos de uso de administração da empresa.
 
+Reúne o teto de estoque (H31) e o cadastro institucional (US27/SCRUM-275).
+Serviço único de propósito: os dois são governança da MESMA empresa e
+passam pela MESMA alçada (`ensure_can_manage_companies`). Um segundo
+serviço só para o cadastro abriria uma segunda porta para a mesma regra.
+"""
+
+from stockflow.application.ports.company_profile_repository import (
+    CompanyProfileRepository,
+)
 from stockflow.application.ports.company_repository import CompanyRepository
+from stockflow.domain.company_profile import CompanyProfile, validar_perfil
 from stockflow.domain.permissions import ensure_can_manage_companies
+
+SEM_CADASTRO = (
+    "O cadastro da empresa não está disponível nesta configuração."
+)
 
 
 class CompanyService:
     """Serviço de aplicação para governança e configurações da empresa."""
 
-    def __init__(self, repository: CompanyRepository):
+    def __init__(
+        self,
+        repository: CompanyRepository | None = None,
+        profiles: CompanyProfileRepository | None = None,
+    ):
         self._repo = repository
+        self._profiles = profiles
 
     def set_max_stock_limit(
         self, session, new_limit: int, company_id: str | None = None
@@ -55,3 +74,36 @@ class CompanyService:
             raise ValueError("Identificador da empresa não informado ou ausente na sessão.")
 
         return self._repo.get_company_max_stock_limit(str(target_company))
+
+    # ------------------------------------------- cadastro institucional (US27)
+
+    def load_profile(self, session) -> CompanyProfile:
+        """Cadastro atual da empresa da SESSÃO.
+
+        Leitura também é escopada: quem administra uma empresa não lê o
+        cadastro de outra. O identificador nunca vem da tela — o adaptador
+        já nasce amarrado à empresa da sessão, e a RLS confere de novo.
+        """
+        ensure_can_manage_companies(
+            session, action="consultar o cadastro da empresa"
+        )
+        return self._exigir_cadastro().load_profile()
+
+    def save_profile(self, session, profile: CompanyProfile) -> CompanyProfile:
+        """Valida, grava e devolve a VERSÃO criada.
+
+        A validação acontece aqui, antes do repositório, para que demo e
+        banco recusem o mesmo dado com a mesma mensagem. O banco valida de
+        novo dentro da função `SECURITY DEFINER`: a aplicação é a primeira
+        barreira, não a única.
+        """
+        ensure_can_manage_companies(
+            session, action="alterar o cadastro da empresa"
+        )
+        validado = validar_perfil(profile)
+        return self._exigir_cadastro().save_profile(validado)
+
+    def _exigir_cadastro(self) -> CompanyProfileRepository:
+        if self._profiles is None:
+            raise ValueError(SEM_CADASTRO)
+        return self._profiles

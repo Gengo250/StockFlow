@@ -381,3 +381,160 @@ def test_janela_nao_altera_venda_nem_estoque_ao_emitir(janela, monkeypatch):
 
     assert [dict(l) for l in janela.sale_repository.list_all()] == vendas_antes
     assert {code: p.stock for code, p in janela.products.items()} == saldos_antes
+
+
+# --------------------------------------------------------------- paginação
+#
+# O defeito que estes casos cobram: `QTextDocument.print_` PARTIA a linha da
+# tabela que não coubesse no resto da folha e pintava os pedaços nas duas
+# páginas. O glifo cortado continua no fluxo do PDF, então o extrator via o
+# mesmo código de produto duas vezes — ou nenhuma, quando o pedaço de cima
+# ficava sem o trecho que carrega o código.
+#
+# A descrição comprida abaixo é o gatilho determinístico: ela torna a linha
+# alta o bastante para atravessar a quebra em qualquer fonte. Com itens
+# curtos a falha só aparecia quando o acaso das métricas alinhava uma linha
+# exatamente na dobra, que foi como ela chegou ao relatório como `ITEM-027`
+# duplicado e some ao trocar a fonte do sistema.
+
+DESCRICAO_LONGA = "descricao extremamente longa " * 6
+
+
+def _venda_com_itens(quantidade, descricao=""):
+    itens = [
+        dict(product_code=f"ITEM-{i:03}",
+             product_name=f"Produto {i:03} {descricao}".strip(),
+             quantity=1, unit_price="30.00", subtotal="30.00",
+             discount_amount="0.00", final_subtotal="30.00")
+        for i in range(1, quantidade + 1)
+    ]
+    total = f"{30 * quantidade}.00"
+    return VENDA | dict(items=itens, original_total=total, total=total,
+                        discount="0.00")
+
+
+def _paginas_do_pdf(receipt, tmp_path, nome):
+    from PySide6.QtPdf import QPdfDocument
+
+    dialog = SaleReceiptDialog(receipt)
+    pdf = QPdfDocument()
+    try:
+        destino = tmp_path / nome
+        dialog.export_pdf(str(destino))
+        assert pdf.load(str(destino)) == QPdfDocument.Error.None_
+        return [pdf.getAllText(i).text() for i in range(pdf.pageCount())]
+    finally:
+        pdf.close()
+        dialog.close()
+
+
+@pytest.mark.parametrize("quantidade", [1, 2, 8, 35, 60])
+def test_pdf_nao_parte_linha_de_item_entre_paginas(qapp, tmp_path, quantidade):
+    venda = _venda_com_itens(quantidade, DESCRICAO_LONGA)
+    paginas = _paginas_do_pdf(
+        build_sale_receipt(venda, EMPRESA), tmp_path, f"longa-{quantidade}.pdf"
+    )
+    texto = "\n".join(paginas)
+    for item in venda["items"]:
+        assert texto.count(item["product_code"]) == 1, (
+            item["product_code"], len(paginas)
+        )
+
+
+def test_cada_folha_com_itens_repete_o_cabecalho_da_tabela(qapp, tmp_path):
+    venda = _venda_com_itens(8, DESCRICAO_LONGA)
+    paginas = _paginas_do_pdf(
+        build_sale_receipt(venda, EMPRESA), tmp_path, "cabecalhos.pdf"
+    )
+    assert len(paginas) > 1, "o caso precisa de mais de uma folha para valer"
+    for pagina in paginas:
+        if "ITEM-" not in pagina:
+            continue
+        compacto = "".join(pagina.split())
+        assert "Produto/código" in compacto and "Preçounit." in compacto
+
+
+def test_folha_de_continuacao_identifica_a_venda(qapp, tmp_path):
+    venda = _venda_com_itens(8, DESCRICAO_LONGA)
+    paginas = _paginas_do_pdf(
+        build_sale_receipt(venda, EMPRESA), tmp_path, "continuacao.pdf"
+    )
+    assert len(paginas) > 1
+    for pagina in paginas[1:]:
+        compacto = "".join(pagina.split())
+        assert "".join(VENDA["id"].split()) in compacto
+    # O emitente completo e o título do documento abrem só a primeira folha;
+    # repeti-los faria cada página parecer um comprovante próprio.
+    assert TITULO_VALIDO in paginas[0]
+    assert all(TITULO_VALIDO not in pagina for pagina in paginas[1:])
+
+
+def test_resumo_e_aviso_fiscal_ficam_so_na_ultima_folha(qapp, tmp_path):
+    venda = _venda_com_itens(8, DESCRICAO_LONGA)
+    paginas = _paginas_do_pdf(
+        build_sale_receipt(venda, EMPRESA), tmp_path, "resumo.pdf"
+    )
+    assert len(paginas) > 1
+    for pagina in paginas[:-1]:
+        assert "Não tem valor fiscal" not in pagina
+        assert "TOTAL" not in pagina
+    assert "Não tem valor fiscal" in paginas[-1]
+    assert "240,00" in paginas[-1]
+
+
+def test_todas_as_folhas_trazem_a_numeracao(qapp, tmp_path):
+    venda = _venda_com_itens(8, DESCRICAO_LONGA)
+    paginas = _paginas_do_pdf(
+        build_sale_receipt(venda, EMPRESA), tmp_path, "numeracao.pdf"
+    )
+    total = len(paginas)
+    assert total > 1
+    for indice, pagina in enumerate(paginas, start=1):
+        assert f"{indice} / {total}" in "".join(pagina.split()).replace("/", " / ")
+
+
+def test_pdf_preserva_codigos_em_venda_revertida_com_varias_folhas(qapp, tmp_path):
+    # A ordem importa: `_venda_com_itens` parte de VENDA e traria o status
+    # CONCLUIDA de volta se viesse por último.
+    venda = _venda_com_itens(8, DESCRICAO_LONGA) | {
+        chave: valor for chave, valor in CANCELADA.items()
+        if chave not in ("items", "original_total", "total", "discount")
+    }
+    paginas = _paginas_do_pdf(
+        build_sale_receipt(venda, EMPRESA), tmp_path, "cancelada.pdf"
+    )
+    texto = "\n".join(paginas)
+    assert len(paginas) > 1
+    for item in venda["items"]:
+        assert texto.count(item["product_code"]) == 1, item["product_code"]
+    assert TITULO_CANCELADO in paginas[0]
+    assert "Registro em duplicidade" in paginas[-1]
+
+
+def test_pdf_preserva_codigos_com_varios_pagamentos_e_desconto(qapp, tmp_path):
+    venda = _venda_com_itens(8, DESCRICAO_LONGA) | dict(
+        discount="40.00", total="200.00",
+        payments=[
+            {"payment_method": "DINHEIRO", "amount": "100.00",
+             "received_amount": "150.00", "change_amount": "50.00"},
+            {"payment_method": "PIX", "amount": "100.00",
+             "received_amount": "100.00", "change_amount": "0.00"},
+        ],
+    )
+    paginas = _paginas_do_pdf(
+        build_sale_receipt(venda, EMPRESA), tmp_path, "pagamentos.pdf"
+    )
+    texto = "\n".join(paginas)
+    for item in venda["items"]:
+        assert texto.count(item["product_code"]) == 1, item["product_code"]
+    assert "DINHEIRO" in paginas[-1] and "PIX" in paginas[-1]
+    assert "50,00" in paginas[-1]
+
+
+def test_sem_cadastro_da_empresa_a_continuacao_ainda_aponta_a_venda(qapp, tmp_path):
+    venda = _venda_com_itens(8, DESCRICAO_LONGA)
+    receipt = build_sale_receipt(venda, ReceiptCompany(name="", document=""))
+    paginas = _paginas_do_pdf(receipt, tmp_path, "sem-empresa.pdf")
+    assert len(paginas) > 1
+    for pagina in paginas[1:]:
+        assert "".join(VENDA["id"].split()) in "".join(pagina.split())

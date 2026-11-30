@@ -168,6 +168,11 @@ CREATE TABLE public.sales (
     -- conta. Obrigatória, como no banco implantado — toda venda tem autor, e
     -- auditoria que aceita nulo não é auditoria.
     created_by       uuid NOT NULL,
+    -- Emitente no instante da emissão (US27/SCRUM-287). Nulo é o estado das
+    -- vendas anteriores à história: não havia versão para apontar, e forjar
+    -- uma seria inventar cadastro histórico. O comprovante dessas vendas sai
+    -- com o cadastro atual e DIZ que saiu.
+    company_profile_version_id uuid,
     created_on       timestamptz NOT NULL DEFAULT now(),
     -- RESTRICT, e isso é decisão de domínio, não detalhe: cliente com venda
     -- no histórico não pode ser apagado. `tests/test_clientes_database_contract.py`
@@ -176,6 +181,13 @@ CREATE TABLE public.sales (
     -- 20261101120000, não um afrouxamento aqui.
     FOREIGN KEY (company_id, client_id)
         REFERENCES public.clients (company_id, id) ON DELETE RESTRICT,
+    -- Composta, como a de cliente: impede apontar para a versão de OUTRA
+    -- empresa. RESTRICT porque apagar a versão apagaria o emitente de um
+    -- documento já emitido.
+    CONSTRAINT fk_sales_company_profile_version
+        FOREIGN KEY (company_id, company_profile_version_id)
+        REFERENCES public.company_profile_versions (company_id, id)
+        ON DELETE RESTRICT,
     -- Alvo da FK composta de sale_items, que garante que item e venda
     -- pertencem à mesma empresa.
     UNIQUE (company_id, id)
