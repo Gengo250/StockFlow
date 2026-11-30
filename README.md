@@ -51,7 +51,7 @@ continuam salvas no dispositivo. A faixa azul identifica a demonstração.
 | Histórico de preços | Alterações de preço e custo com datas recentes |
 | Relatórios | Estoque, vendas, movimentações, auditoria e compras; filtros e exportação CSV |
 | Usuários | Administrador, Estoque e Vendedor; exemplos ativos, inativos e pendentes |
-| Configurações | Tela inicial, alertas e limite de desconto do vendedor |
+| Configurações | Tela inicial, alertas, dados da empresa e limite de desconto do vendedor |
 
 Cadastros, vendas e movimentações continuam interativos na demonstração:
 uma venda baixa o estoque e aparece nos relatórios; cancelar a venda repõe
@@ -75,6 +75,25 @@ O botão de sair no rodapé do menu retorna ao login e limpa a senha.
 “Lembrar e-mail” guarda apenas o e-mail nas configurações locais, sem pular o login.
 Este acesso demonstrativo não substitui autenticação de produção: não há servidor,
 cadastro de credenciais ou recuperação por e-mail nesta versão.
+
+### Dados da empresa e documentos históricos
+
+Em **Configurações**, o cartão **Dados da empresa** guarda nome, CPF/CNPJ,
+endereço, telefone e logomarca. Só o perfil **Administrador** vê e edita esse
+cartão; para os demais ele não aparece. O documento é validado pelos dígitos
+verificadores, e a logomarca passa pelo mesmo tratamento da foto de produto —
+PNG, JPG ou WebP de até 10 MB, convertidos para JPEG reduzido.
+
+Esses dados abrem o cabeçalho dos comprovantes emitidos **a partir da
+gravação**. O que já foi emitido não muda: cada venda guarda a versão do
+cadastro que estava valendo quando foi registrada, e reemitir uma venda antiga
+reimprime o emitente daquela época, não o de hoje. Alterar o cadastro cria uma
+versão nova e preserva as anteriores — elas não podem ser editadas nem
+apagadas.
+
+Vendas registradas antes dessa funcionalidade não têm cadastro histórico
+gravado. O comprovante delas sai com o cadastro atual e avisa isso no próprio
+papel, em vez de reconstruir dados que ninguém registrou.
 
 Em **Produtos**, busque um item e clique no card do produto. A tela mostra identificador, nome, categoria, unidade, preço
 de venda, custo e status ativo/inativo. **Voltar para produtos** preserva a busca.
