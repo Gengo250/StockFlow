@@ -32,7 +32,13 @@ def populate_demo_operations(products, clients, sales, movements):
     scenario_products = dict(products)
     scenario_movements = DemoMovementRepository(scenario_products)
     scenario_sales = DemoSaleRepository(
-        scenario_products, scenario_movements, session=conta_admin().session()
+        scenario_products, scenario_movements, session=conta_admin().session(),
+        # Mesmo cadastro da janela (US27): as vendas de exemplo são gravadas
+        # com a empresa vigente AGORA, como qualquer venda real. Sem isto elas
+        # nasceriam sem emitente histórico e a demonstração mostraria o
+        # contrário do que a história entrega — bastaria editar o cadastro
+        # para o comprovante de exemplo trocar de empresa.
+        companies=sales.companies,
     )
     _populate_demo_operations(
         scenario_products, clients, scenario_sales, scenario_movements

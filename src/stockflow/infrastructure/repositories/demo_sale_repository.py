@@ -103,7 +103,8 @@ CHAVE_DE_ORDEM = {
 
 class DemoSaleRepository:
     def __init__(
-        self, products=None, movements=None, movement_repository=None, *, session=None
+        self, products=None, movements=None, movement_repository=None, *,
+        session=None, companies=None,
     ):
         from stockflow.infrastructure.repositories.demo_movement_repository import DemoMovementRepository
         from stockflow.presentation.demo_products import DEMO_PRODUCTS
@@ -124,6 +125,11 @@ class DemoSaleRepository:
         # das devoluções leem daqui; sem guardar o argumento, todo método da
         # US20 morria com AttributeError antes de chegar na permissão.
         self._session = session
+        # Cadastro da empresa (US27). A venda é carimbada com a versão
+        # vigente na gravação, que é o que o gatilho `BEFORE INSERT` de
+        # `sales` faz no banco. Opcional: quem monta o repositório só
+        # para exercitar estoque não precisa do emitente.
+        self._companies = companies
         # Estado das devoluções (US20), que no banco mora em tabelas e aqui
         # precisa ser mantido à mão:
         #   _return_sales    snapshot por venda — itens, nomes e totais como
@@ -457,6 +463,16 @@ class DemoSaleRepository:
             client, items, total, payment_method, discount
         )
 
+    @property
+    def companies(self):
+        """Cadastro da empresa usado para carimbar a venda (US27).
+
+        Público porque o cenário de demonstração precisa montar um
+        segundo repositório ligado ao MESMO cadastro; alcançar o atributo
+        privado de fora deixaria a dependência invisível daqui.
+        """
+        return self._companies
+
     def register_multiple(
         self,
         client,
@@ -598,6 +614,14 @@ class DemoSaleRepository:
                     change_total = "0.00"
 
                 row["company_id"] = getattr(self._session, "company_id", None)
+                # US27: fronteira de emissão. O carimbo acontece DENTRO do
+                # mesmo bloco que grava a venda, então uma edição de
+                # cadastro concorrente fica inteira antes ou inteira
+                # depois — nunca metade em cada.
+                if self._companies is not None:
+                    row["company_profile_version_id"] = (
+                        self._companies.stamp_sale(sale_id)
+                    )
                 row["payment_method"] = primary_method
                 row["payments"] = normalized_payments
                 row["change_total"] = change_total

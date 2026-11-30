@@ -264,13 +264,17 @@ def build_client_repository(session=None):
     return SupabaseClientRepository(_client(), session.company_id, role=session.role)
 
 
-def build_sale_repository(session, products):
+def build_sale_repository(session, products, companies=None):
     if not using_supabase():
         from stockflow.infrastructure.repositories.demo_sale_repository import (
             DemoSaleRepository,
         )
 
-        return DemoSaleRepository(products, session=session)
+        # `companies` é o MESMO objeto que emite o comprovante: no modo
+        # demonstração o histórico de versões do emitente (US27) vive em
+        # memória, e duas instâncias separadas fariam a venda carimbar
+        # uma versão que o comprovante não encontraria depois.
+        return DemoSaleRepository(products, session=session, companies=companies)
     from stockflow.infrastructure.repositories.supabase_sale_repository import (
         SupabaseSaleRepository,
     )

@@ -41,14 +41,24 @@ class ReceiptNotAvailable(ValueError):
 
 @dataclass(frozen=True)
 class ReceiptCompany:
-    """Emitente. Vem do cadastro ATUAL, não do snapshot da venda.
+    """Emitente como ele estava no instante da emissão (US27).
 
-    Diferente do cliente de propósito: a empresa é quem emite o documento,
-    não uma grandeza comercial da operação.
+    Antes da US27 vinha sempre do cadastro ATUAL, e era esse o defeito:
+    editar a empresa reescrevia o cabeçalho de documento já emitido. Agora o
+    comprovante recebe a VERSÃO que estava vigente quando a venda foi
+    gravada, e `snapshot` diz qual dos dois casos chegou aqui.
     """
 
     name: str
     document: str = ""
+    address: str = ""
+    phone: str = ""
+    #: JPEG em Base64, no mesmo formato da foto de produto (US28).
+    logo: str = ""
+    #: `False` apenas no documento legado, anterior ao versionamento: não há
+    #: cadastro histórico gravado, e o que aparece é o atual. O comprovante
+    #: avisa em vez de inventar o cadastro da época.
+    snapshot: bool = True
 
     @property
     def identificada(self) -> bool:
