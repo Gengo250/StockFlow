@@ -124,6 +124,25 @@ def exercise(dsn):
             conn.execute("SET ROLE authenticated")
             conn.execute("SELECT set_config('request.jwt.claim.sub',%s,false)",(str(aid),))
             conn.execute("SET statement_timeout='8s'")
+            # US23: nenhuma venda entra sem caixa aberto para o OPERADOR, e
+            # o gatilho dispara ANTES das constraints — sem isto as recusas
+            # por quantidade, desconto e saldo voltariam como P0001 do caixa
+            # em vez do sqlstate que cada uma cobra. Abrir aqui equivale ao
+            # operador abrindo o caixa no início do turno.
+            #
+            # STOCK não registra venda e não abre caixa: a recusa dele é de
+            # papel (42501) e acontece antes do INSERT, então seguir sem
+            # caixa é o comportamento certo para essa conta — por isso a
+            # falha ao abrir é engolida em vez de interromper o roteiro.
+            api = PostgresAPI(conn)
+            try:
+                if not api.rpc('fn_current_register_session',
+                               {'p_company_id': str(company)}).execute().data:
+                    api.rpc('fn_start_my_register',
+                            {'p_company_id': str(company),
+                             'p_initial_balance': 0}).execute()
+            except psycopg.Error:
+                pass
             return conn
 
         def checkout(conn, items, **extra):
@@ -415,7 +434,7 @@ def exercise_us17(dsn):
                     raise
 
         company, outra_company, client, outro_client, produto = (uuid4() for _ in range(5))
-        contas = {}
+        contas, usuarios = {}, {}
         db.execute("INSERT INTO company(id,name) VALUES (%s,'US17')", (company,))
         db.execute("INSERT INTO company(id,name) VALUES (%s,'Outra')", (outra_company,))
         for nome, papel, empresa in (('admin', 'ADMIN', company),
@@ -424,6 +443,7 @@ def exercise_us17(dsn):
                                      ('estranho', 'ADMIN', outra_company)):
             uid, auth = uuid4(), uuid4()
             contas[nome] = auth
+            usuarios[nome] = uid
             db.execute("INSERT INTO auth.users(id,email) VALUES (%s,%s)",
                        (auth, f'{nome}@us17.invalid'))
             db.execute("INSERT INTO user_accounts(id,auth_user_id,name,pass_hash) "
@@ -450,14 +470,28 @@ def exercise_us17(dsn):
         admin, seller, stock, estranho = (como(n) for n in
                                           ('admin', 'seller', 'stock', 'estranho'))
 
+        # US23: a venda só entra com caixa aberto para o operador que a
+        # assina. As 120 vendas abaixo são SEMEADAS por INSERT direto — elas
+        # são o dado que a paginação consulta, não o fluxo sob teste —, mas
+        # ainda assim passam pelo gatilho. Abrir pelo caminho real e carimbar
+        # a sessão é o que as torna vendas possíveis; inventar um
+        # `register_log` à mão semearia histórico que o aplicativo não
+        # consegue produzir.
+        seller.execute('SELECT public.fn_start_my_register(%s, 0)', (company,))
+        caixa = db.execute("SELECT id FROM register_log WHERE company_id=%s "
+                           "AND operator_id=%s AND status='OPEN'",
+                           (company, usuarios['seller'])).fetchone()[0]
+
         # 120 vendas históricas, metade de cada cliente, uma por hora.
         for i in range(120):
             db.execute(
-                "INSERT INTO sales(company_id,client_id,client_name,total,status,created_on) "
-                "VALUES (%s,%s,%s,%s,'CONCLUIDA', "
+                "INSERT INTO sales(company_id,client_id,client_name,total,status,"
+                "created_by,register_log_id,created_on) "
+                "VALUES (%s,%s,%s,%s,'CONCLUIDA',%s,%s, "
                 "timestamptz '2026-01-01 00:00+00' + (%s || ' hours')::interval)",
                 (company, client if i % 2 == 0 else outro_client,
-                 'Cliente A' if i % 2 == 0 else 'Cliente B', 10 + i, i))
+                 'Cliente A' if i % 2 == 0 else 'Cliente B', 10 + i,
+                 usuarios['seller'], caixa, i))
 
         # ------------------------------------------------- SCRUM-218
         vistos = []
@@ -515,9 +549,22 @@ def exercise_us17(dsn):
         check(saldo() == base - 4, 'The sale withdrew the sold quantity')
         admin.execute("SELECT public.fn_cancel_sale(%s,%s)", (cancelada, 'engano'))
         check(saldo() == base, 'Cancelling a sale gives the balance back')
+        # A asserção mudou de alvo porque a REGRA mudou: até a US15 o
+        # cancelamento anulava a saída (status CANCELADA) e o recálculo
+        # devolvia o saldo. A migration 20261104130000 trocou isso de
+        # propósito — a saída permanece CONFIRMADA e entra uma ENTRADA
+        # compensatória vinculada ao cancelamento, para que o histórico de
+        # estoque continue registrando que a venda aconteceu. Cobrar o
+        # mecanismo antigo aqui seria congelar um comportamento revogado.
         check(db.execute("SELECT count(*) FROM stock_movements WHERE sale_id=%s "
-                         "AND status='CANCELADA'", (cancelada,)).fetchone()[0] == 1,
-              'Cancelling annuls the withdrawal rather than deleting it')
+                         "AND kind='SAIDA' AND status='CONFIRMADA'",
+                         (cancelada,)).fetchone()[0] == 1,
+              'Cancelling preserves the original confirmed withdrawal')
+        check(db.execute("SELECT count(*) FROM stock_movements WHERE sale_id=%s "
+                         "AND kind='ENTRADA' AND status='CONFIRMADA' "
+                         "AND cancellation_id IS NOT NULL",
+                         (cancelada,)).fetchone()[0] == 1,
+              'Cancelling restores the balance by a compensating entry tied to the reversal')
 
         devolvida = vender()
         admin.execute("SELECT public.fn_return_sale(%s,%s)", (devolvida, 'defeito'))

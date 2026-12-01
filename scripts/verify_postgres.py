@@ -155,6 +155,34 @@ def exercise(dsn):
     window.clientes_page.new_client_button.click()
     clients=window.client_repository.list_all()
     check(len(clients)==1,'Qt client dialog persists client')
+    # US23: desde `trg_validate_sale_open_register` nenhuma venda entra sem
+    # caixa aberto para o OPERADOR que a registra. Abrir aqui pelo mesmo
+    # serviço do botão Caixa, e não por INSERT direto em register_log: o
+    # roteiro existe para exercitar o caminho que o aplicativo percorre.
+    #
+    # Vem antes do checkout porque o gatilho dispara ANTES das constraints —
+    # sem caixa, as recusas esperadas logo abaixo (cliente inativo, total
+    # NaN, venda maior que o saldo) voltariam como P0001 do gatilho em vez
+    # do sqlstate que cada uma cobra.
+    check(not window.cash_register_service.current(),
+          'Register starts closed for a brand new operator')
+    # Prova o gatilho em vez de só contorná-lo: sem esta recusa, bastaria
+    # apagar a abertura abaixo para o roteiro voltar a falhar sem que
+    # ninguém soubesse por quê.
+    rejects(lambda: rpc('fn_register_sale', p_company_id=company,
+                        p_client_id=clients[0].client_id,
+                        p_product_id=product_id, p_total='20'),
+            'P0001', 'US23 refuses a sale while the register is closed')
+    check(admin.execute('SELECT count(*) FROM sales').fetchone()[0]==0,
+          'Refused sale with closed register leaves no header behind')
+    window.cash_register_service.open('0')
+    check(bool(window.cash_register_service.current()),
+          'Qt opens the cash register before selling (US23)')
+    check(admin.execute("SELECT count(*) FROM register_log WHERE company_id=%s "
+                        "AND operator_id=%s AND status='OPEN'",
+                        (company, ids['user'])).fetchone()[0]==1,
+          'Open register session is readable from an independent connection')
+
     sale=window.vendas_page
     sale.cliente_combo.setCurrentIndex(1)
     sale.produto_combo.setCurrentIndex(1)
