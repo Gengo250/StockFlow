@@ -1,0 +1,84 @@
+[
+  {
+    "medida": "abertura da janela (catálogo demo)",
+    "segundos": 1.1604,
+    "rss_mb": 153.5
+  },
+  {
+    "medida": "abrir Estoque com 100 produtos",
+    "segundos": 0.013,
+    "rss_mb": 154.6
+  },
+  {
+    "medida": "buscar no Estoque com 100 produtos",
+    "segundos": 0.0141,
+    "rss_mb": 156.2
+  },
+  {
+    "medida": "abrir Produtos com 100 produtos",
+    "segundos": 0.0075,
+    "rss_mb": 157.5
+  },
+  {
+    "medida": "abrir Estoque com 500 produtos",
+    "segundos": 0.0182,
+    "rss_mb": 159.4
+  },
+  {
+    "medida": "buscar no Estoque com 500 produtos",
+    "segundos": 0.02,
+    "rss_mb": 160.7
+  },
+  {
+    "medida": "abrir Produtos com 500 produtos",
+    "segundos": 0.0061,
+    "rss_mb": 161.9
+  },
+  {
+    "medida": "abrir Estoque com 1000 produtos",
+    "segundos": 0.0243,
+    "rss_mb": 163.8
+  },
+  {
+    "medida": "buscar no Estoque com 1000 produtos",
+    "segundos": 0.0249,
+    "rss_mb": 165.0
+  },
+  {
+    "medida": "abrir Produtos com 1000 produtos",
+    "segundos": 0.0069,
+    "rss_mb": 166.2
+  },
+  {
+    "medida": "navegar pelas 10 telas principais",
+    "segundos": 30.1507,
+    "rss_mb": 187.6
+  },
+  {
+    "medida": "widgets após 10 voltas de navegação",
+    "antes": 3068,
+    "depois": 4638,
+    "rss_mb": 218.5
+  },
+  {
+    "medida": "abrir e fechar o comprovante",
+    "segundos": 0.0058,
+    "rss_mb": 237.0
+  },
+  {
+    "medida": "widgets após 10 aberturas do comprovante",
+    "antes": 4638,
+    "depois": 4748,
+    "rss_mb": 237.2
+  },
+  {
+    "medida": "gerar PDF de 40 itens",
+    "segundos": 0.0705,
+    "rss_mb": 239.1
+  },
+  {
+    "medida": "abrir e atualizar Relatórios",
+    "segundos": 0.1475,
+    "rss_mb": 239.1
+  }
+]

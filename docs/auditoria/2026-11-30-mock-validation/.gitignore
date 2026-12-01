@@ -1,0 +1,4 @@
+# JUnit XML é gerado a cada execução e não entra no histórico: são 121
+# arquivos por rodada, com tempos que mudam sempre. Os números consolidados
+# ficam em final-report.md; para reproduzir, veja o README.
+junit/

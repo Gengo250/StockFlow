@@ -1,0 +1,32 @@
+[
+  {
+    "produtos": 7,
+    "dashboard_s": 0.008,
+    "indicadores_s": 0.011
+  },
+  {
+    "produtos": 50,
+    "dashboard_s": 0.008,
+    "indicadores_s": 0.007
+  },
+  {
+    "produtos": 100,
+    "dashboard_s": 0.02,
+    "indicadores_s": 0.007
+  },
+  {
+    "produtos": 250,
+    "dashboard_s": 0.013,
+    "indicadores_s": 0.01
+  },
+  {
+    "produtos": 500,
+    "dashboard_s": 0.022,
+    "indicadores_s": 0.016
+  },
+  {
+    "produtos": 1000,
+    "dashboard_s": 0.037,
+    "indicadores_s": 0.031
+  }
+]

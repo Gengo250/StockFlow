@@ -1,0 +1,357 @@
+### tests/test_adapter_schema_contract.py
+..                                                                       [100%]
+2 passed in 0.04s
+### tests/test_audit_event_details.py
+..........                                                               [100%]
+10 passed in 1.08s
+### tests/test_audit_regression.py
+...............................                                          [100%]
+31 passed in 21.21s
+### tests/test_cadastro_de_categoria.py
+................                                                         [100%]
+16 passed in 6.52s
+### tests/test_cash_register_app.py
+..............                                                           [100%]
+14 passed in 2.12s
+### tests/test_cash_register_dialog.py
+................                                                         [100%]
+16 passed in 0.45s
+### tests/test_clientes_database_contract.py
+.....                                                                    [100%]
+5 passed in 0.02s
+### tests/test_clientes_us07.py
+.....................                                                    [100%]
+21 passed in 0.03s
+### tests/test_client_input_masks.py
+......                                                                   [100%]
+6 passed in 0.03s
+### tests/test_consulta_de_alerta.py
+.................                                                        [100%]
+17 passed in 3.84s
+### tests/test_dashboard_replenishment.py
+..                                                                       [100%]
+2 passed in 0.15s
+### tests/test_database_migrations.py
+......................................................                   [100%]
+54 passed in 0.11s
+### tests/test_estoque_alerta_baixo.py
+...........                                                              [100%]
+11 passed in 0.27s
+### tests/test_estoque_busca_filtro.py
+....................                                                     [100%]
+20 passed in 0.37s
+### tests/test_estoque_estados_da_lista.py
+.............                                                            [100%]
+13 passed in 0.27s
+### tests/test_feature_ui.py
+.....                                                                    [100%]
+5 passed in 0.30s
+### tests/test_fornecedores_database_contract.py
+......                                                                   [100%]
+6 passed in 0.03s
+### tests/test_fornecedores_us08.py
+..........................                                               [100%]
+26 passed in 9.19s
+### tests/test_h09_historico_de_precos.py
+............                                                             [100%]
+12 passed in 11.25s
+### tests/test_h11_ajuste_manual.py
+............                                                             [100%]
+12 passed in 11.40s
+### tests/test_h14_perfis_e_permissoes.py
+........................................................................ [ 78%]
+.........s..........                                                     [100%]
+91 passed, 1 skipped in 126.78s (0:02:06)
+### tests/test_h14_service_access.py
+....................                                                     [100%]
+20 passed in 0.04s
+### tests/test_historico_paginado.py
+...................                                                      [100%]
+19 passed in 1.62s
+### tests/test_integracao_clientes_vendas.py
+....                                                                     [100%]
+4 passed in 1.95s
+### tests/test_janela_sobrevive_a_fonte_indisponivel.py
+......                                                                   [100%]
+6 passed in 5.47s
+### tests/test_login.py
+..                                                                       [100%]
+2 passed in 2.12s
+### tests/test_mock_application.py
+......                                                                   [100%]
+6 passed in 7.06s
+### tests/test_movimentacoes_estoque.py
+.............                                                            [100%]
+13 passed in 0.02s
+### tests/test_movimentacoes_na_tela.py
+.............................                                            [100%]
+29 passed in 17.11s
+### tests/test_operations_filters.py
+...                                                                      [100%]
+3 passed in 0.23s
+### tests/test_page_loading.py
+.......                                                                  [100%]
+7 passed in 1.32s
+### tests/test_permissao_gerenciar_usuarios.py
+................                                                         [100%]
+16 passed in 18.38s
+### tests/test_persistencia_reflete_na_tela.py
+...........                                                              [100%]
+11 passed in 5.56s
+### tests/test_product_details.py
+...                                                                    [100%]
+3 passed, 2 subtests passed in 4.68s
+### tests/test_product_price_input.py
+.                                                                        [100%]
+1 passed in 0.12s
+### tests/test_purchases_ui.py
+.                                                                        [100%]
+1 passed in 1.08s
+### tests/test_register_cash_flow.py
+....                                                                     [100%]
+4 passed in 0.21s
+### tests/test_reports_ui.py
+......                                                                   [100%]
+6 passed in 0.28s
+### tests/test_sale_discount_settings.py
+..                                                                       [100%]
+2 passed in 0.21s
+### tests/test_sales_checkout_regression.py
+................                                                         [100%]
+16 passed in 0.59s
+### tests/test_schema_declarativo.py
+..........................................................               [100%]
+58 passed in 0.16s
+### tests/test_supabase_compiler.py
+..........                                                               [100%]
+10 passed in 0.02s
+### tests/test_ui_content_bounds.py
+........                                                                 [100%]
+8 passed in 0.30s
+### tests/test_ui_regression.py
+...                                                                      [100%]
+3 passed in 2.87s
+### tests/test_us01_cadastro_edicao_produto.py
+..................                                                       [100%]
+18 passed in 13.63s
+### tests/test_us01_estoque_reflete_gravacao.py
+.......                                                                  [100%]
+7 passed in 4.78s
+### tests/test_us01_permissao_produto.py
+...............                                                          [100%]
+15 passed in 16.51s
+### tests/test_us02_validacao_produto_ativo.py
+.....................                                                    [100%]
+21 passed in 4.22s
+### tests/test_us05_sessao.py
+............                                                             [100%]
+12 passed in 10.50s
+### tests/test_us09_us10_fiscal.py
+......................                                                   [100%]
+22 passed in 0.06s
+### tests/test_us10_venda_com_varios_itens.py
+....................                                                     [100%]
+20 passed in 0.60s
+### tests/test_us12_sales_database_contract.py
+......                                                                   [100%]
+6 passed in 0.16s
+### tests/test_us12_venda_multi_item.py
+..............                                                           [100%]
+14 passed in 1.70s
+### tests/test_us16_indicadores.py
+...................                                                      [100%]
+19 passed in 0.03s
+### tests/test_us16_indicadores_servico.py
+................                                                         [100%]
+16 passed in 0.04s
+### tests/test_us16_indicadores_ui.py
+...................                                                      [100%]
+19 passed in 7.09s
+### tests/test_us17_detalhe_da_venda.py
+.....................                                                    [100%]
+21 passed in 0.53s
+### tests/test_us17_historico_de_vendas.py
+.............................                                            [100%]
+29 passed in 1.63s
+### tests/test_us17_reversao_de_venda.py
+..............                                                           [100%]
+14 passed in 17.71s
+### tests/test_us17_totais_ignoram_revertidas.py
+....                                                                     [100%]
+4 passed in 0.25s
+### tests/test_us18_payments_ui.py
+.....                                                                    [100%]
+5 passed in 0.38s
+### tests/test_us19_comprovante_ui.py
+....................................                                     [100%]
+36 passed in 6.30s
+### tests/test_us20_return_flow.py
+.............                                                            [100%]
+13 passed in 15.52s
+### tests/test_us20_returns_database_contract.py
+............                                                             [100%]
+12 passed in 0.02s
+### tests/test_us22_sales_discounts.py
+.....                                                                    [100%]
+5 passed in 0.02s
+### tests/test_us24_audit_events.py
+.......                                                                  [100%]
+7 passed in 0.04s
+### tests/test_us27_company_profile.py
+..................................                                       [100%]
+34 passed in 0.06s
+### tests/test_us28_product_images.py
+.....                                                                    [100%]
+5 passed in 1.49s
+### tests/test_us30_supplier_returns_ui.py
+......                                                                   [100%]
+6 passed in 4.85s
+### tests/test_usuarios_do_banco.py
+................                                                         [100%]
+16 passed in 8.28s
+### tests/test_vendas_clientes.py
+...............                                                          [100%]
+15 passed in 0.75s
+### tests/test_window_viewport.py
+...                                                                      [100%]
+3 passed in 2.78s
+### tests/unit/test_backend_selection.py
+............                                                             [100%]
+12 passed in 0.06s
+### tests/unit/test_company_profile_repositories.py
+.......                                                                  [100%]
+7 passed in 0.05s
+### tests/unit/test_demo_return_movements.py
+.........                                                                [100%]
+9 passed in 0.04s
+### tests/unit/test_demo_return_repository.py
+........................................                                 [100%]
+40 passed in 0.21s
+### tests/unit/test_demo_scenario.py
+...                                                                      [100%]
+3 passed in 0.06s
+### tests/unit/test_movement_repositories.py
+............................................................             [100%]
+60 passed in 0.07s
+### tests/unit/test_movement_service_adjust.py
+..................                                                       [100%]
+18 passed in 0.04s
+### tests/unit/test_permission_matrix.py
+........................................................................ [ 59%]
+.................................................                        [100%]
+121 passed in 0.24s
+### tests/unit/test_permissions_authorization.py
+....                                                                     [100%]
+4 passed in 0.03s
+### tests/unit/test_price_history.py
+.....................                                                    [100%]
+21 passed in 0.05s
+### tests/unit/test_product_active_policy.py
+....................                                                     [100%]
+20 passed in 0.04s
+### tests/unit/test_product_permissions.py
+.........................                                                [100%]
+25 passed in 0.05s
+### tests/unit/test_product_selection_service.py
+.................                                                        [100%]
+17 passed in 0.04s
+### tests/unit/test_product_validation.py
+...................                                                      [100%]
+19 passed in 0.05s
+### tests/unit/test_purchase_service.py
+..........                                                               [100%]
+10 passed in 0.05s
+### tests/unit/test_receipt_renderer.py
+.............                                                            [100%]
+13 passed in 0.05s
+### tests/unit/test_return_permissions.py
+.............                                                            [100%]
+13 passed in 0.05s
+### tests/unit/test_return_service_create.py
+.........................                                                [100%]
+25 passed in 0.05s
+### tests/unit/test_return_service.py
+.................                                                        [100%]
+17 passed in 0.05s
+### tests/unit/test_sale_discounts.py
+.........                                                                [100%]
+9 passed in 0.06s
+### tests/unit/test_sale_enums.py
+...............                                                          [100%]
+15 passed in 0.03s
+### tests/unit/test_sale_payments.py
+...............                                                          [100%]
+15 passed in 0.20s
+### tests/unit/test_sale_permissions.py
+...................................                                      [100%]
+35 passed in 0.06s
+### tests/unit/test_sale_receipt.py
+...................                                                      [100%]
+19 passed in 0.06s
+### tests/unit/test_sale_repositories.py
+......................                                                   [100%]
+22 passed in 0.19s
+### tests/unit/test_sale_return.py
+....................................................                     [100%]
+52 passed in 0.05s
+### tests/unit/test_sale_service_conciliation.py
+...........................                                              [100%]
+27 passed in 0.05s
+### tests/unit/test_stock_adjustment.py
+.................                                                        [100%]
+17 passed in 0.03s
+### tests/unit/test_stock_adjustment_repository.py
+..                                                                       [100%]
+2 passed in 0.04s
+### tests/unit/test_stock_maximum.py
+..                                                                       [100%]
+2 passed in 0.04s
+### tests/unit/test_sugestao_reposicao.py
+..                                                                       [100%]
+2 passed in 0.03s
+### tests/unit/test_supabase_auth.py
+.............                                                            [100%]
+13 passed in 0.03s
+### tests/unit/test_supabase_product_repository.py
+...........................                                              [100%]
+27 passed in 0.05s
+### tests/unit/test_supabase_purchase_repository.py
+...                                                                      [100%]
+3 passed in 0.04s
+### tests/unit/test_supabase_return_repository.py
+...........................                                              [100%]
+27 passed in 0.17s
+### tests/unit/test_supabase_sale_conciliation.py
+................                                                         [100%]
+16 passed in 0.32s
+### tests/unit/test_supabase_supplier_repository.py
+....                                                                     [100%]
+4 passed in 0.04s
+### tests/unit/test_supabase_supplier_return_repository.py
+................                                                         [100%]
+16 passed in 0.05s
+### tests/unit/test_supplier_return_service.py
+...............................                                          [100%]
+31 passed in 0.09s
+### tests/unit/test_us15_cancellation_unit.py
+...................................................                      [100%]
+51 passed in 0.08s
+### tests/unit/test_us15_compensation_demo.py
+......................                                                   [100%]
+22 passed in 0.08s
+### tests/unit/test_us24_audit_service.py
+...............                                                          [100%]
+15 passed in 0.05s
+### tests/unit/test_us25_audit_service.py
+....................                                                     [100%]
+20 passed in 0.04s
+### tests/unit/test_user_directory.py
+...................                                                      [100%]
+19 passed in 0.09s
+### tests/unit/test_user_permissions.py
+...............                                                          [100%]
+15 passed in 0.04s
+### tests/unit/test_workers.py
+........                                                                 [100%]
+8 passed in 0.05s
+FIM
