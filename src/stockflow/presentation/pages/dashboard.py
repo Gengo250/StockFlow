@@ -195,6 +195,29 @@ class DashboardPage(QWidget):
         self.refresh_button.setEnabled(True)
 
     def _render_suggestions(self):
+        # O cabeçalho mede as colunas pelo conteúdo, e com ele ligado o Qt
+        # refaz essa conta sobre TODAS as linhas a cada `setItem`. Num
+        # catálogo grande isso vira custo quadrático: medido com o profiler,
+        # 36,7 s dos 36,8 s de uma reabertura do Dashboard com 1000 produtos
+        # estavam dentro de `setItem`, em 4004 chamadas de 9 ms.
+        #
+        # A medição não é abandonada, só adiada: o modo volta e as colunas são
+        # dimensionadas UMA vez, depois que todas as linhas já estão na
+        # tabela. A primeira abertura escapava do defeito apenas porque a
+        # tabela ainda estava vazia quando a página aparecia.
+        cabecalho = self.table.horizontalHeader()
+        modos = [cabecalho.sectionResizeMode(coluna)
+                 for coluna in range(self.table.columnCount())]
+        for coluna in range(self.table.columnCount()):
+            cabecalho.setSectionResizeMode(coluna, QHeaderView.Fixed)
+        try:
+            self._preencher_sugestoes()
+        finally:
+            for coluna, modo in enumerate(modos):
+                cabecalho.setSectionResizeMode(coluna, modo)
+        self._filter_suggestions()
+
+    def _preencher_sugestoes(self):
         self.table.setRowCount(len(self.suggestions))
         for row, suggestion in enumerate(self.suggestions):
             values = (suggestion.code, suggestion.name, suggestion.status, suggestion.stock,
@@ -207,7 +230,6 @@ class DashboardPage(QWidget):
                 if column == 2:
                     item.setForeground(QColor('#B91C1C' if value == 'Crítico' else '#B45309'))
                 self.table.setItem(row, column, item)
-        self._filter_suggestions()
 
     def _filter_suggestions(self, *_):
         if not self._loaded:
