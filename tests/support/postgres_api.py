@@ -1,7 +1,9 @@
 """Small PostgREST-shaped adapter for exercising Qt against real local PostgreSQL.
 
-Only used by scripts/verify_postgres.py. Does not simulate SQL functions or RLS.
+Usado por scripts/verify_postgres.py e scripts/verify_sales.py. Não simula
+funções SQL nem RLS: tudo roda contra o PostgreSQL de verdade.
 """
+from decimal import Decimal
 from types import SimpleNamespace
 import re
 
@@ -89,7 +91,19 @@ class RPC:
         # list entra junto com dict: `fn_create_complete_sale` recebe os itens
         # como ARRAY jsonb, e o PostgREST manda array JSON do mesmo jeito que
         # manda objeto. Sem isto a chamada morre em 'cannot adapt type list'.
-        values = [Jsonb(v) if isinstance(v, (dict, list)) else v for v in self.args.values()]
+        #
+        # float vira Decimal pelo mesmo motivo de fidelidade: o PostgREST
+        # manda número JSON e o Postgres resolve a sobrecarga como `numeric`,
+        # enquanto um float do Python liga como `double precision` e nenhuma
+        # função deste schema aceita esse tipo — `fn_start_my_register` morria
+        # em UndefinedFunction por causa disso. O schema não tem coluna nem
+        # parâmetro de ponto flutuante; dinheiro aqui é sempre numeric.
+        values = [
+            Jsonb(v) if isinstance(v, (dict, list))
+            else Decimal(str(v)) if isinstance(v, float)
+            else v
+            for v in self.args.values()
+        ]
         query = sql.SQL('SELECT * FROM public.{}({})').format(sql.Identifier(self.name), arguments)
         with self.connection.cursor(row_factory=dict_row) as cursor:
             cursor.execute(query, values)
